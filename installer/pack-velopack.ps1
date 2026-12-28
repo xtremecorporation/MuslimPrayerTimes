@@ -53,12 +53,47 @@ if (Get-Command msbuild.exe -ErrorAction SilentlyContinue) {
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 }
 
+# PRI/XBF fix: MSBuild publish of this unpackaged WinUI app does not copy
+# PrayerTimes.App.pri (nor the compiled .xbf files) into the publish folder.
+# Without the PRI next to the exe, XAML resource loading throws inside
+# InitializeComponent and the installed app dies on launch with no window —
+# exactly what happened on the first user install. Copy them from the
+# intermediate output (where PRI generation put them) before verifying.
+$priInPublish = Join-Path $PublishDir "PrayerTimes.App.pri"
+if (-not (Test-Path $priInPublish)) {
+    $priSource = Get-ChildItem (Join-Path $RepoRoot "src\App\obj") -Recurse -Filter "PrayerTimes.App.pri" -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if (-not $priSource) {
+        $priSource = Get-ChildItem (Join-Path $RepoRoot "src\App\bin") -Recurse -Filter "PrayerTimes.App.pri" -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    }
+    if ($priSource) {
+        Write-Host "Copying PRI from intermediate output: $($priSource.FullName)"
+        Copy-Item $priSource.FullName $priInPublish -Force
+        # Compiled XAML (.xbf) lives next to the PRI in intermediate output,
+        # mirroring the project tree; copy any that publish left behind.
+        $xbfRoot = $priSource.DirectoryName
+        Get-ChildItem $xbfRoot -Recurse -Filter "*.xbf" -ErrorAction SilentlyContinue | ForEach-Object {
+            $relative = $_.FullName.Substring($xbfRoot.Length).TrimStart('\')
+            $target = Join-Path $PublishDir $relative
+            if (-not (Test-Path $target)) {
+                New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+                Copy-Item $_.FullName $target -Force
+                Write-Host "Copied XBF: $relative"
+            }
+        }
+    } else {
+        Write-Host "WARNING: PrayerTimes.App.pri not found in obj/bin either"
+    }
+}
+
 # Verify the publish output is truly self-contained before packing: a missing
 # PRI / WinUI runtime file produces an installer whose app dies on launch with
 # no window (exactly the failure this guards against).
 $requiredPublishFiles = @(
     "PrayerTimes.App.exe",
     "PrayerTimes.App.pri",
+    "App.xbf",
     "Microsoft.UI.Xaml.dll",
     "Assets\AppIcon.ico",
     "Assets\Languages\en.json",
