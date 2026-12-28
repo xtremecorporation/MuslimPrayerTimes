@@ -33,6 +33,21 @@
       "license": "CC BY 3.0"
     },
     {
+      "id": "adhan-fajr-malmo",
+      "category": "fajr-adhan",
+      "names": {
+        "en": "Malmö Mosque (Fajr)",
+        "bn": "মালমো মসজিদ (ফজর)"
+      },
+      "file": "sounds/adhan-fajr-malmo.mp3",
+      "sha256": "2bfa21e1797dd47f090fc5b22c542ce80ffced89c9bbd7f8920ea9dc8bc9c7a3",
+      "size": 3962005,
+      "durationSec": 247.55,
+      "bundled": true,
+      "credit": "Eid al-Fitr Fajr azan at Malmö Mosque (19 August 2012), muezzin Besim Azemi, by Islamic Center Malmö, via Wikimedia Commons https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/); audio extracted from the original video and loudness-normalized",
+      "license": "CC BY 3.0"
+    },
+    {
       "id": "builtin-notification-chime",
       "category": "notification",
       "file": "sounds/builtin-notification-chime.wav",
@@ -87,21 +102,6 @@
       "names": {
         "en": "Adhan (placeholder tone)",
         "bn": "আজান (placeholder সুর)"
-      },
-      "bundled": true,
-      "credit": "Synthesized placeholder tone by X-TREME CORPORATION",
-      "license": "Own creation; replace with rights-cleared recording via catalog"
-    },
-    {
-      "id": "builtin-fajr-adhan-placeholder",
-      "category": "fajr-adhan",
-      "file": "sounds/builtin-fajr-adhan-placeholder.wav",
-      "sha256": "68c13978786dbe70c51f9c429b9c46973cad744641796df42f42730863a53163",
-      "size": 384596,
-      "durationSec": 4.36,
-      "names": {
-        "en": "Fajr Adhan (placeholder tone)",
-        "bn": "ফজরের আজান (placeholder সুর)"
       },
       "bundled": true,
       "credit": "Synthesized placeholder tone by X-TREME CORPORATION",

@@ -17,7 +17,7 @@
                     <TextBlock x:Name="TaglineText" FontSize="14" Opacity="0.75"
                                HorizontalAlignment="Center" TextAlignment="Center"
                                TextWrapping="Wrap" MaxWidth="520" />
-                    <TextBlock x:Name="VersionText" FontSize="12" Opacity="0.6"
+                    <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="VersionText"
                                HorizontalAlignment="Center" />
                     <TextBlock x:Name="MadeWithText" FontSize="13" FontWeight="SemiBold"
                                HorizontalAlignment="Center" Margin="0,6,0,0" />
@@ -49,9 +49,8 @@
                     <ProgressBar x:Name="UpdateProgress" Width="320"
                                  Minimum="0" Maximum="100" Visibility="Collapsed"
                                  HorizontalAlignment="Center" />
-                    <TextBlock x:Name="UpdateStatus" FontSize="12" Opacity="0.75"
-                               HorizontalAlignment="Center" TextAlignment="Center"
-                               TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="UpdateStatus"
+                               HorizontalAlignment="Center" TextAlignment="Center" />
                     <Button x:Name="RestartUpdateButton" Tag="about.restartToUpdate"
                             Click="RestartUpdateButton_Click" Visibility="Collapsed"
                             HorizontalAlignment="Center"
@@ -60,26 +59,25 @@
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="10">
-                    <TextBlock Tag="about.privacy.title" FontWeight="SemiBold" FontSize="15" />
+                <StackPanel Spacing="12">
+                    <TextBlock Tag="about.privacy.title" Style="{StaticResource CardTitleStyle}" />
                     <TextBlock Tag="about.privacy.body" FontSize="13" Opacity="0.85"
                                TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="10">
-                    <TextBlock Tag="about.credits.title" FontWeight="SemiBold" FontSize="15" />
+                <StackPanel Spacing="12">
+                    <TextBlock Tag="about.credits.title" Style="{StaticResource CardTitleStyle}" />
                     <TextBlock x:Name="CreditsText" FontSize="13" Opacity="0.85"
                                TextWrapping="Wrap" />
-                    <TextBlock x:Name="SoundCreditsText" FontSize="12" Opacity="0.7"
-                               TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="SoundCreditsText" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="10">
-                    <TextBlock Tag="about.license.title" FontWeight="SemiBold" FontSize="15" />
+                <StackPanel Spacing="12">
+                    <TextBlock Tag="about.license.title" Style="{StaticResource CardTitleStyle}" />
                     <TextBlock Tag="about.license.body" FontSize="13" Opacity="0.85"
                                TextWrapping="Wrap" />
                 </StackPanel>

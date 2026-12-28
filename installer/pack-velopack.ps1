@@ -66,10 +66,24 @@ $requiredPublishFiles = @(
     "Data\cities.json",
     "Sounds\catalog.json"
 )
+$missingPublishFiles = @()
 foreach ($file in $requiredPublishFiles) {
     $path = Join-Path $PublishDir $file
-    if (-not (Test-Path $path)) { throw "Publish output missing required file: $file" }
-    Write-Host "OK publish: $file"
+    if (Test-Path $path) {
+        Write-Host "OK publish: $file"
+    } else {
+        $missingPublishFiles += $file
+        # Where did it actually land? (layout drift shows up here)
+        $leaf = Split-Path $file -Leaf
+        $found = Get-ChildItem $PublishDir -Recurse -Filter $leaf -ErrorAction SilentlyContinue |
+            ForEach-Object { $_.FullName.Substring($PublishDir.Length) }
+        Write-Host "MISSING publish: $file (found elsewhere: $($found -join ', '))"
+    }
+}
+if ($missingPublishFiles.Count -gt 0) {
+    Write-Host "Publish top-level contents:"
+    Get-ChildItem $PublishDir | ForEach-Object { Write-Host "  $($_.Name)" }
+    throw "Publish output missing required file(s): $($missingPublishFiles -join ', ')"
 }
 $publishSize = (Get-ChildItem $PublishDir -Recurse -File | Measure-Object Length -Sum).Sum
 Write-Host ("Publish dir: {0} files, {1:N0} MB" -f (Get-ChildItem $PublishDir -Recurse -File).Count, ($publishSize / 1MB))

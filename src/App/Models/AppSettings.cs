@@ -68,7 +68,7 @@ public sealed class PrayerAlertSettings
         if (SoundOverride is not null) return SoundOverride;
         if (Adhan || settings.DefaultPlayFullAdhan)
             return prayer == PrayerName.Fajr
-                ? SoundChoice.Bundled("builtin-fajr-adhan-placeholder", "Fajr Adhan (placeholder tone)")
+                ? SoundChoice.Bundled("adhan-fajr-malmo", "Fajr Adhan (Malmö)")
                 : SoundChoice.Bundled("adhan-makkah", "Makkah");
         return settings.DefaultSound;
     }
@@ -131,9 +131,9 @@ public sealed class AppSettings
     public int AdhanBeforeJamaatMinutes { get; set; } = 15;
     /// <summary>Manual mode: keep Sunrise/waqt boundaries astronomical.</summary>
     public bool FollowWaqtForSunrise { get; set; } = true;
-    /// <summary>Manual method editor extras (parity). PrayerCore's manual parameters
-    /// currently accept Fajr/Isha angles only; these are stored for the editor and
-    /// applied when PrayerCore grows support — see PrayerCoreAdapter note.</summary>
+    /// <summary>Manual method editor extras (parity), applied in the
+    /// calculation via PrayerCoreAdapter: horizon angle moves
+    /// Sunrise/Maghrib, shadow factor (1 or 2) decides Asr.</summary>
     public double ManualHorizonAngle { get; set; } = 0.833;
     public int ManualAsrShadowFactor { get; set; } = 2;
     /// <summary>Manual method only.</summary>

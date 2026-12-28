@@ -9,14 +9,14 @@
             <TextBlock Tag="general.subtitle" Style="{StaticResource SectionSubtitleStyle}" />
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="14">
+                <StackPanel Spacing="12">
                     <ComboBox x:Name="LanguageCombo" Tag="general.language"
                               MinWidth="320" SelectionChanged="LanguageCombo_SelectionChanged" />
-                    <TextBlock x:Name="LanguageNote" FontSize="12" Opacity="0.7"
-                               TextWrapping="Wrap" Visibility="Collapsed" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="LanguageNote"
+                               Visibility="Collapsed" />
 
                     <StackPanel Spacing="6">
-                        <TextBlock Tag="general.theme" FontWeight="SemiBold" />
+                        <TextBlock Tag="general.theme" Style="{StaticResource CardTitleStyle}" />
                         <StackPanel Orientation="Horizontal" Spacing="16">
                             <RadioButton x:Name="ThemeSystem" Tag="general.theme.system"
                                          GroupName="Theme" Checked="Theme_Checked" />
@@ -30,11 +30,10 @@
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="14">
+                <StackPanel Spacing="12">
                     <ComboBox x:Name="LabelStyleCombo" Tag="general.labelStyle"
                               MinWidth="320" SelectionChanged="LabelStyleCombo_SelectionChanged" />
-                    <TextBlock x:Name="LabelStylePreview" FontSize="12" Opacity="0.7"
-                               TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="LabelStylePreview" />
                     <ComboBox x:Name="CountdownModeCombo" Tag="general.countdownMode"
                               MinWidth="320" SelectionChanged="CountdownModeCombo_SelectionChanged" />
                     <ToggleSwitch x:Name="ShowIshraqToggle" Tag="general.showIshraq"
@@ -49,7 +48,7 @@
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="14">
+                <StackPanel Spacing="12">
                     <ToggleSwitch x:Name="AutoStartToggle" Tag="general.autoStart"
                                   Toggled="AutoStartToggle_Toggled" />
                     <ToggleSwitch x:Name="AutoUpdateToggle" Tag="general.autoUpdate"

@@ -14,23 +14,39 @@
             <Color x:Key="BrandGoldColor">#E8C56D</Color>
             <SolidColorBrush x:Key="BrandGoldBrush" Color="{StaticResource BrandGoldColor}" />
 
+            <!-- One type/spacing scale for every settings page and the panel
+                 (parity leaves exact sizes unverified; these are the premium
+                 Windows 11 settings values, applied uniformly):
+                 page title 24 / subtitle 13 / card title 15 / body 14
+                 (control default) / note 12; cards radius 12, padding 20,
+                 12 apart; page padding 32,24,32,32, content max 760. -->
             <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="20" />
+                <Setter Property="FontSize" Value="24" />
                 <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="Margin" Value="0,0,0,4" />
+                <Setter Property="Margin" Value="0,0,0,6" />
             </Style>
             <Style x:Key="SectionSubtitleStyle" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="13" />
-                <Setter Property="Opacity" Value="0.7" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
-                <Setter Property="Margin" Value="0,0,0,16" />
+                <Setter Property="Margin" Value="0,0,0,20" />
+            </Style>
+            <Style x:Key="CardTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="NoteTextStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
             <Style x:Key="CardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="16" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Padding" Value="20" />
                 <Setter Property="Margin" Value="0,0,0,12" />
             </Style>
         </ResourceDictionary>

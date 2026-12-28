@@ -3,8 +3,8 @@
 নাম: **Muslim Prayer Times** (Rayhan দিয়েছেন)। Logo: Rayhan-এর দেওয়া
 সবুজ glossy গম্বুজ+চাঁদ icon, হুবহু — `src/App/Assets/logo-source.png`
 মূল file, সেখান থেকে সব size-এর `AppIcon.ico/.png` তৈরি।
-Repo: github.com/xtremecorporation/MuslimPrayerTimes (Rayhan তৈরি
-করেছেন) — **এখনো push হয়নি**, পুরো কাজ শেষে একসঙ্গে তোলা হবে।
+Repo: github.com/xtremecorporation/MuslimPrayerTimes — public, push হয়েছে;
+CI Windows runner-এ test + build + installer + installed-app smoke test চালায়।
 
 ## তৈরি
 
@@ -51,13 +51,15 @@ Repo: github.com/xtremecorporation/MuslimPrayerTimes (Rayhan তৈরি
 - App-এর logic অংশ (models, adapter, schedule, data loader, catalog)
   Linux-এ compile+run যাচাই হয়েছে; ঢাকা ২৯ ডিসেম্বর ফজর ৫:১৯,
   মাগরিব ৫:২১ মিলেছে।
-- Hijri tabular হিসাব — Mac-এর Umm al-Qura থেকে মাঝে মাঝে ১ দিন
-  আলাদা হতে পারে (adjustment দিয়ে মেলানো যায়)।
-- Manual method-এর horizon angle/Asr shadow factor/elevation editor-এ
-  আছে, হিসাবে এখনো প্রয়োগ হয় না।
+- Hijri এখন Umm al-Qura table (1356–1500 AH, UmAlQuraCalendar-এর সঙ্গে
+  ৫১,৩৮৪ দিন মিলিয়ে ০ mismatch); table-এর বাইরে tabular fallback।
+- Manual horizon angle/Asr shadow factor + elevation (horizon dip)
+  এখন হিসাবে প্রয়োগ হয়; ৫২টি test passed।
 - Makkah/Madinah recording শুনে মান যাচাই হয়নি (license যাচাই হয়েছে)।
-- ফজরের আলাদা আজানের অধিকার-পরিষ্কার recording এখনো নেই —
-  placeholder সুর আছে, catalog দিয়ে পরে যোগ হবে।
+- ফজরের আজান: Malmö Mosque-এর CC BY 3.0 recording bundle হয়েছে
+  (adhan-fajr-malmo); Rayhan-এর শুনে অনুমোদন বাকি।
 - Panel/settings-এর হুবহু মাপ-রং Mac-এর সঙ্গে চোখে মেলানো বাকি
   (parity নথিতে অযাচাই বলে চিহ্নিত)।
-- GitHub push: Rayhan-কে জানিয়ে একসঙ্গে, এক commit-এ।
+- Startup crash fix: সব ধাপ guarded, crash.log/startup.log
+  (%LocalAppData%\MuslimPrayerTimes\), error dialog, CI smoke test।
+- Focus Mode-এ আসল DesktopAcrylic backdrop blur (৪ ধাপ)।

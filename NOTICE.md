@@ -27,6 +27,11 @@ Bundled adhan recordings (CC BY 3.0, via Wikimedia Commons):
   audio extracted from the original video, trimmed and loudness-normalized.
 - "Madinah" — Call to prayer from the Prophet's Mosque, recorded by ejaz215
   (Freesound / Wikimedia Commons); trimmed and loudness-normalized.
+- "Malmö Mosque (Fajr)" — Eid al-Fitr Fajr azan at Malmö Mosque
+  (19 August 2012), muezzin Besim Azemi, by Islamic Center Malmö
+  (https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm),
+  CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/);
+  audio extracted from the original video and loudness-normalized.
 Bundled placeholder tones are synthesized by X-TREME CORPORATION.
 Adhan recordings added through the sound catalog carry their own credit
 and license in `catalog/catalog.json`; only rights-cleared recordings

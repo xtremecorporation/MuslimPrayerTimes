@@ -13,7 +13,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Width="34" Height="24" CornerRadius="3"
+                <Border Grid.Column="0" Width="34" Height="24" CornerRadius="4"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1">
                     <Image Source="{Binding FlagPath, Converter={StaticResource FlagConverter}}"
@@ -50,47 +50,46 @@
                      Severity="Informational" Margin="0,0,0,12" />
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="10">
-                    <TextBlock Tag="location.mode" FontWeight="SemiBold" />
+                <StackPanel Spacing="12">
+                    <TextBlock Tag="location.mode" Style="{StaticResource CardTitleStyle}" />
                     <StackPanel Orientation="Horizontal" Spacing="16">
                         <RadioButton x:Name="ModeAutomatic" Tag="location.mode.automatic"
                                      GroupName="LocationMode" Checked="Mode_Checked" />
                         <RadioButton x:Name="ModeManual" Tag="location.mode.manual"
                                      GroupName="LocationMode" Checked="Mode_Checked" />
                     </StackPanel>
-                    <TextBlock Tag="location.mode.note" FontSize="12" Opacity="0.7"
-                               TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" Tag="location.mode.note" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="10">
-                    <TextBlock Tag="location.country" FontWeight="SemiBold" />
+                <StackPanel Spacing="12">
+                    <TextBlock Tag="location.country" Style="{StaticResource CardTitleStyle}" />
                     <TextBox x:Name="CountrySearch" Tag="location.country.search"
                              TextChanged="CountrySearch_TextChanged" />
                     <ListView x:Name="CountryList" Height="220"
                               ItemTemplate="{StaticResource CountryTemplate}"
                               SelectionChanged="CountryList_SelectionChanged" />
-                    <TextBlock x:Name="CountryNote" FontSize="12" Opacity="0.7"
-                               TextWrapping="Wrap" Visibility="Collapsed" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="CountryNote"
+                               Visibility="Collapsed" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="10">
-                    <TextBlock Tag="location.city" FontWeight="SemiBold" />
+                <StackPanel Spacing="12">
+                    <TextBlock Tag="location.city" Style="{StaticResource CardTitleStyle}" />
                     <TextBox x:Name="CitySearch" Tag="location.city.search"
                              TextChanged="CitySearch_TextChanged" />
                     <ListView x:Name="CityList" Height="220"
                               ItemTemplate="{StaticResource CityTemplate}"
                               SelectionChanged="CityList_SelectionChanged" />
-                    <TextBlock x:Name="CityCountText" FontSize="12" Opacity="0.7" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="CityCountText" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="14">
-                    <TextBlock Tag="location.manual" FontWeight="SemiBold" />
+                <StackPanel Spacing="12">
+                    <TextBlock Tag="location.manual" Style="{StaticResource CardTitleStyle}" />
                     <StackPanel Orientation="Horizontal" Spacing="16">
                         <NumberBox x:Name="LatitudeBox" Tag="location.latitude"
                                    Width="180" Minimum="-90" Maximum="90"
@@ -106,7 +105,7 @@
                                SpinButtonPlacementMode="Compact"
                                ValueChanged="ElevationBox_ValueChanged" />
                     <StackPanel Spacing="6">
-                        <TextBlock Tag="location.timezoneMode" FontWeight="SemiBold" />
+                        <TextBlock Tag="location.timezoneMode" Style="{StaticResource CardTitleStyle}" />
                         <StackPanel Orientation="Horizontal" Spacing="16">
                             <RadioButton x:Name="TzFollowSystem" Tag="location.timezoneMode.system"
                                          GroupName="TzMode" Checked="TzMode_Checked" />
@@ -126,18 +125,16 @@
                         <ProgressRing x:Name="DetectProgress" Width="20" Height="20"
                                       IsActive="False" Visibility="Collapsed" />
                     </StackPanel>
-                    <TextBlock x:Name="DetectStatus" FontSize="12" Opacity="0.75"
-                               TextWrapping="Wrap" />
-                    <TextBlock Tag="location.privacy" FontSize="12" Opacity="0.65"
-                               TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="DetectStatus" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" Tag="location.privacy" />
                     <InfoBar x:Name="MismatchBar" IsOpen="False" IsClosable="False"
                              Severity="Warning" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="10">
-                    <TextBlock Tag="location.hijri" FontWeight="SemiBold" />
+                <StackPanel Spacing="12">
+                    <TextBlock Tag="location.hijri" Style="{StaticResource CardTitleStyle}" />
                     <NumberBox x:Name="HijriAdjustmentBox" Tag="location.hijriAdjustment"
                                Width="200" Minimum="-2" Maximum="2"
                                SpinButtonPlacementMode="Compact"

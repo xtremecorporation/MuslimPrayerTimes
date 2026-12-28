@@ -285,6 +285,19 @@ public sealed record PrayerCalculationOptions
     public ManualMethodParameters? ManualParameters { get; init; }
 
     /// <summary>
+    /// Observer elevation above sea level, in metres (the Location
+    /// settings field; -500 to 9000, default 0). Elevation lowers the
+    /// visible horizon, so Sunrise comes earlier and Maghrib (sunset)
+    /// later: the sunrise/sunset depression angle grows by the horizon
+    /// dip, about 0.0347 degrees per square root of the height in
+    /// metres (see <see cref="PrayerCalculator.HorizonDipDegrees"/>).
+    /// Only sunrise/sunset move; the Fajr/Isha twilight angles and Asr
+    /// are unchanged, matching common prayer-calculation practice.
+    /// Negative elevations (below sea level) raise the horizon instead.
+    /// </summary>
+    public double ElevationMeters { get; init; }
+
+    /// <summary>
     /// Minutes after Sunrise at which the optional Ishraq row is shown.
     /// Default 15, the common convention (sun roughly a spear's height
     /// above the horizon; published guidance commonly says 15-20 minutes).

@@ -18,7 +18,7 @@ namespace PrayerTimes.App.Views;
 public sealed partial class PanelWindow : Window
 {
     private const int PanelWidthDip = 340;
-    private const int PanelHeightDip = 580;
+    private const int PanelHeightDip = 600;
 
     private DateOnly _renderedDate;
     private PrayerName? _renderedNext;
@@ -72,12 +72,12 @@ public sealed partial class PanelWindow : Window
     {
         var appWindow = WindowHelpers.AppWindowOf(this);
         var scale = WindowHelpers.GetScale(this);
-        var width = (int)(PanelWidthDip * scale);
-        var height = (int)(PanelHeightDip * scale);
-        appWindow.Resize(new SizeInt32(width, height));
-
         var workArea = DisplayArea.GetFromWindowId(appWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         var margin = (int)(12 * scale);
+        var width = Math.Min((int)(PanelWidthDip * scale), workArea.Width - 2 * margin);
+        var height = Math.Min((int)(PanelHeightDip * scale), workArea.Height - 2 * margin);
+        appWindow.Resize(new SizeInt32(width, height));
+
         // Bottom-right of the work area (above the taskbar, next to the tray).
         // RTL layouts mirror to the bottom-left, where the tray sits in RTL Windows.
         var x = AppServices.Loc.IsRtl
@@ -156,7 +156,7 @@ public sealed partial class PanelWindow : Window
             var isNext = prayer == nextPrayer && !nextIsTomorrow;
             var isPast = at <= DateTimeOffset.Now;
 
-            var grid = new Grid { Padding = new Thickness(12, 7, 12, 7) };
+            var grid = new Grid { Padding = new Thickness(12, 8, 12, 8) };
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
@@ -190,7 +190,7 @@ public sealed partial class PanelWindow : Window
             var row = new Border
             {
                 Child = grid,
-                CornerRadius = new CornerRadius(6),
+                CornerRadius = new CornerRadius(8),
                 Background = isNext
                     ? (Brush)Application.Current.Resources["BrandGreenBrush"]
                     : new SolidColorBrush(Colors.Transparent),
@@ -205,7 +205,7 @@ public sealed partial class PanelWindow : Window
                 // Countdown chip next to the highlighted prayer (parity).
                 var chip = new Border
                 {
-                    CornerRadius = new CornerRadius(9),
+                    CornerRadius = new CornerRadius(10),
                     Background = (Brush)Application.Current.Resources["BrandGoldBrush"],
                     Padding = new Thickness(8, 2, 8, 2),
                     Margin = new Thickness(8, 0, 0, 0),
@@ -228,7 +228,7 @@ public sealed partial class PanelWindow : Window
             if (prayer == PrayerName.Sunrise && settings.ShowIshraq &&
                 AppServices.Schedule.IshraqTime is { } ishraq)
             {
-                var ishraqGrid = new Grid { Padding = new Thickness(12, 7, 12, 7) };
+                var ishraqGrid = new Grid { Padding = new Thickness(12, 8, 12, 8) };
                 ishraqGrid.ColumnDefinitions.Add(
                     new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 ishraqGrid.ColumnDefinitions.Add(
@@ -248,7 +248,7 @@ public sealed partial class PanelWindow : Window
                 TimesPanel.Children.Add(new Border
                 {
                     Child = ishraqGrid,
-                    CornerRadius = new CornerRadius(6),
+                    CornerRadius = new CornerRadius(8),
                 });
             }
         }

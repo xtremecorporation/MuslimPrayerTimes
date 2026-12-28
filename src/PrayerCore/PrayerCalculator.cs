@@ -20,6 +20,20 @@ namespace PrayerCore;
 /// </summary>
 public static class PrayerCalculator
 {
+    /// <summary>
+    /// Horizon dip for an observer at <paramref name="elevationMeters"/>
+    /// above sea level, in degrees: the visible horizon sits this far
+    /// below the geometric horizon, so sunrise/sunset occur at a sun
+    /// depression deeper by this amount. The standard approximation
+    /// used by prayer-time calculators (PrayTimes and descendants) is
+    /// 0.0347 degrees per square root of the height in metres, which
+    /// folds average atmospheric refraction into the geometric dip.
+    /// Negative elevations (below sea level) give a negative dip.
+    /// </summary>
+    /// <param name="elevationMeters">Elevation in metres; 0 gives 0.</param>
+    public static double HorizonDipDegrees(double elevationMeters) =>
+        Math.Sign(elevationMeters) * 0.0347 * Math.Sqrt(Math.Abs(elevationMeters));
+
     /// <summary>Calculates the six times for one date.</summary>
     /// <param name="coordinates">Location.</param>
     /// <param name="date">Calendar date at the location.</param>
@@ -52,6 +66,14 @@ public static class PrayerCalculator
         }
 
         options ??= PrayerCalculationOptions.BangladeshDefault;
+        if (!double.IsFinite(options.ElevationMeters)
+            || options.ElevationMeters < -500.0 || options.ElevationMeters > 9000.0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(options.ElevationMeters), options.ElevationMeters,
+                "Elevation must be between -500 and 9000 metres.");
+        }
+
         if (options.IshraqMinutesAfterSunrise < 0 || options.IshraqMinutesAfterSunrise > 120)
         {
             throw new ArgumentOutOfRangeException(
@@ -66,8 +88,15 @@ public static class PrayerCalculator
         var day = new DayCalculation(coordinates, date, utcOffset.TotalHours);
 
         double noon = day.SolarNoon();
-        double? sunrise = day.MorningEvent(parameters.SunriseSunsetAltitudeDegrees, noon);
-        double? sunset = day.EveningEvent(parameters.SunriseSunsetAltitudeDegrees, noon);
+
+        // Elevation dips the visible horizon: sunrise/sunset happen at a
+        // deeper sun depression (earlier sunrise, later Maghrib). With the
+        // Manual method this adds to the user's horizon angle; at the
+        // default elevation 0 the altitude is exactly the method's.
+        double sunriseSunsetAltitude = parameters.SunriseSunsetAltitudeDegrees
+            - HorizonDipDegrees(options.ElevationMeters);
+        double? sunrise = day.MorningEvent(sunriseSunsetAltitude, noon);
+        double? sunset = day.EveningEvent(sunriseSunsetAltitude, noon);
         if (sunrise is null || sunset is null)
         {
             throw new InvalidOperationException(

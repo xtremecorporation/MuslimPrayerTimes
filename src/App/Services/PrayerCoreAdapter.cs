@@ -33,9 +33,11 @@ using PrayerTimes.App.Models;
 //            Coordinates coordinates, DateTimeOffset now, TimeSpan utcOffset,
 //            PrayerCalculationOptions? options = null, bool includeSunrise = true);
 //    }
-//  Note: manual-method horizon angle / Asr shadow factor / elevation are stored in
-//  settings (parity editor) but PrayerCore manual parameters do not accept them yet;
-//  they take effect here when PrayerCore grows those fields.
+//  Manual-method horizon angle / Asr shadow factor and the location elevation
+//  are passed through below (PrayerCore applies horizon + elevation dip to
+//  sunrise/sunset and the shadow factor to Asr). Ramadan for the Umm al-Qura
+//  method comes from PrayerCore's Umm al-Qura Hijri calendar, with the user's
+//  Hijri adjustment applied, matching the panel's displayed date.
 // =====================================================================================
 
 namespace PrayerTimes.App.Services;
@@ -74,15 +76,26 @@ public static class PrayerCoreAdapter
                 Maghrib: settings.AdjustmentFor(PrayerName.Maghrib),
                 Isha: settings.AdjustmentFor(PrayerName.Isha)),
             PrecautionMinutes = settings.PrecautionMinutes,
-            // Hijri/Ramadan detection is out of v1 scope; Umm al-Qura Isha stays +90.
-            IsRamadan = false,
+            // Umm al-Qura Isha is Maghrib +120 in Ramadan, +90 otherwise;
+            // Ramadan follows the displayed (adjustment-applied) Hijri date.
+            IsRamadan = PrayerCore.HijriCalendar
+                .FromGregorian(date, Math.Clamp(settings.HijriAdjustmentDays, -2, 2))
+                .Month == 9,
+            ElevationMeters = Sanitize(settings.ElevationMeters, -500.0, 9000.0, 0.0),
             ManualParameters = !isManual
                 ? null
-                : settings.ManualIshaIntervalMinutes > 0
+                : (settings.ManualIshaIntervalMinutes > 0
                     ? PrayerCore.ManualMethodParameters.FromFajrAngleAndIshaInterval(
                         settings.ManualFajrAngle, settings.ManualIshaIntervalMinutes)
                     : PrayerCore.ManualMethodParameters.FromAngles(
-                        settings.ManualFajrAngle, settings.ManualIshaAngle),
+                        settings.ManualFajrAngle, settings.ManualIshaAngle))
+                  with
+                  {
+                      HorizonAngleDegrees =
+                          Sanitize(settings.ManualHorizonAngle, 0.0, 5.0, 0.833),
+                      AsrShadowFactor =
+                          Math.Clamp(settings.ManualAsrShadowFactor, 1, 2),
+                  },
         };
 
         var result = PrayerCore.PrayerCalculator.Calculate(coordinates, date, utcOffset, options);
@@ -98,6 +111,11 @@ public static class PrayerCoreAdapter
         };
         return new PrayerDay(result.Date, times);
     }
+
+    /// <summary>NumberBox fields can hold NaN (empty box); PrayerCore rejects
+    /// non-finite values, so fall back to the field's default and clamp.</summary>
+    private static double Sanitize(double value, double min, double max, double fallback) =>
+        double.IsFinite(value) ? Math.Clamp(value, min, max) : fallback;
 
     private static PrayerCore.HighLatitudeRule ToCore(HighLatitudeRule rule) => rule switch
     {

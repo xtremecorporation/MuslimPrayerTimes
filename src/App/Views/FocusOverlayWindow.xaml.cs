@@ -75,13 +75,7 @@ public sealed partial class FocusOverlayWindow : Window
         ShortcutHintText.Text = settings.FocusEmergencyExit
             ? loc.Get("focus.shortcutHint")
             : "";
-        Root.Opacity = settings.FocusBlur switch
-        {
-            FocusBlur.Low => 0.88,
-            FocusBlur.Medium => 0.95,
-            FocusBlur.High => 0.99,
-            _ => 1.0, // Opaque
-        };
+        ApplyBlurIntensity(settings.FocusBlur);
 
         _endsAt = DateTimeOffset.Now.AddMinutes(durationMinutes);
         loc.Apply(Root);
@@ -89,6 +83,65 @@ public sealed partial class FocusOverlayWindow : Window
         DrawPattern();
         UpdateCountdown();
         _timer.Start();
+    }
+
+    /// <summary>
+    /// Real backdrop blur (parity 3.5, four steps): a DesktopAcrylicBackdrop
+    /// blurs whatever is behind the overlay, and the night-sky scrim's alpha
+    /// plus the acrylic tint decide how much of it shows through —
+    /// Low: desktop clearly visible but blurred; Medium: soft shapes only;
+    /// High: barely-there glow; Opaque: solid cover, no backdrop at all.
+    /// The content itself always stays at full opacity (the old build faded
+    /// the whole root, text included). If acrylic is unavailable (old GPU,
+    /// transparency effects off, remote session) the fallback keeps the four
+    /// steps clearly distinct through scrim alpha alone and never throws.
+    /// </summary>
+    private void ApplyBlurIntensity(FocusBlur blur)
+    {
+        Root.Opacity = 1.0;
+
+        // (scrim alpha, acrylic tint opacity, acrylic luminosity opacity)
+        var (scrimAlpha, tintOpacity, luminosityOpacity) = blur switch
+        {
+            FocusBlur.Low => (0.42, 0.30, 0.20),
+            FocusBlur.High => (0.82, 0.72, 0.55),
+            FocusBlur.Opaque => (1.00, 1.00, 1.00),
+            _ => (0.62, 0.50, 0.35), // Medium (default)
+        };
+
+        try
+        {
+            SystemBackdrop = blur == FocusBlur.Opaque
+                ? null
+                : new DesktopAcrylicBackdrop
+                {
+                    TintColor = Color.FromArgb(255, 0x0A, 0x2E, 0x2A),
+                    TintOpacity = tintOpacity,
+                    LuminosityOpacity = luminosityOpacity,
+                    // Used when acrylic cannot render: a solid deep green,
+                    // so text contrast never depends on the desktop behind.
+                    FallbackColor = Color.FromArgb(255, 0x0A, 0x2E, 0x2A),
+                };
+        }
+        catch
+        {
+            // No acrylic on this machine/session: drop the backdrop and lean
+            // on a heavier scrim so the steps still read Low < Medium < High
+            // < Opaque instead of collapsing into one flat cover.
+            try { SystemBackdrop = null; } catch { /* cosmetic only */ }
+            scrimAlpha = blur switch
+            {
+                FocusBlur.Low => 0.78,
+                FocusBlur.High => 0.97,
+                FocusBlur.Opaque => 1.00,
+                _ => 0.90, // Medium
+            };
+        }
+
+        var alpha = (byte)Math.Round(scrimAlpha * 255);
+        ScrimTopStop.Color = Color.FromArgb(alpha, 0x06, 0x12, 0x1F);
+        ScrimMidStop.Color = Color.FromArgb(alpha, 0x0A, 0x2E, 0x2A);
+        ScrimBottomStop.Color = Color.FromArgb(alpha, 0x0D, 0x5C, 0x3F);
     }
 
     public void Dismiss()

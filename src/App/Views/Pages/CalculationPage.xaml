@@ -10,7 +10,7 @@
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="12">
-                    <TextBlock Tag="calculation.timeSource" FontWeight="SemiBold" />
+                    <TextBlock Tag="calculation.timeSource" Style="{StaticResource CardTitleStyle}" />
                     <StackPanel Orientation="Horizontal" Spacing="16">
                         <RadioButton x:Name="SourceCalculated" Tag="calculation.timeSource.calculated"
                                      GroupName="TimeSource" Checked="TimeSource_Checked" />
@@ -40,12 +40,12 @@
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="14">
+                <StackPanel Spacing="12">
                     <ToggleSwitch x:Name="AutoDetectMethodToggle" Tag="calculation.autoDetectMethod"
                                   Toggled="AutoDetectMethodToggle_Toggled" />
                     <ComboBox x:Name="MethodCombo" Tag="calculation.method"
                               MinWidth="420" SelectionChanged="MethodCombo_SelectionChanged" />
-                    <TextBlock x:Name="MethodDetail" FontSize="12" Opacity="0.7" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="MethodDetail" />
 
                     <StackPanel x:Name="ManualPanel" Spacing="10" Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal" Spacing="16">
@@ -62,8 +62,7 @@
                                        SpinButtonPlacementMode="Compact"
                                        ValueChanged="Manual_ValueChanged" />
                         </StackPanel>
-                        <TextBlock Tag="calculation.ishaInterval.note" FontSize="12"
-                                   Opacity="0.7" TextWrapping="Wrap" />
+                        <TextBlock Style="{StaticResource NoteTextStyle}" Tag="calculation.ishaInterval.note" />
                         <StackPanel Orientation="Horizontal" Spacing="16">
                             <NumberBox x:Name="HorizonAngleBox" Tag="calculation.horizonAngle"
                                        Width="220" Minimum="0" Maximum="5"
@@ -77,7 +76,7 @@
                     </StackPanel>
 
                     <StackPanel Spacing="6">
-                        <TextBlock Tag="calculation.madhab" FontWeight="SemiBold" />
+                        <TextBlock Tag="calculation.madhab" Style="{StaticResource CardTitleStyle}" />
                         <StackPanel Orientation="Horizontal" Spacing="16">
                             <RadioButton x:Name="MadhabHanafi" Tag="calculation.madhab.hanafi"
                                          GroupName="Madhab" Checked="Madhab_Checked" />
@@ -88,16 +87,14 @@
 
                     <ComboBox x:Name="HighLatitudeCombo" Tag="calculation.highLatitude"
                               MinWidth="320" SelectionChanged="HighLatitudeCombo_SelectionChanged" />
-                    <TextBlock Tag="calculation.highLatitude.note" FontSize="12"
-                               Opacity="0.7" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" Tag="calculation.highLatitude.note" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel Spacing="12">
-                    <TextBlock Tag="calculation.adjustments" FontWeight="SemiBold" />
-                    <TextBlock Tag="calculation.adjustments.note" FontSize="12"
-                               Opacity="0.7" TextWrapping="Wrap" />
+                    <TextBlock Tag="calculation.adjustments" Style="{StaticResource CardTitleStyle}" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" Tag="calculation.adjustments.note" />
                     <Grid x:Name="AdjustmentsGrid" ColumnSpacing="16" RowSpacing="10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -113,17 +110,15 @@
                                Width="220" Minimum="0" Maximum="30"
                                SpinButtonPlacementMode="Compact"
                                ValueChanged="PrecautionBox_ValueChanged" />
-                    <TextBlock Tag="calculation.precaution.note" FontSize="12"
-                               Opacity="0.7" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" Tag="calculation.precaution.note" />
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="8">
-                    <TextBlock Tag="calculation.preview" FontWeight="SemiBold" />
+                <StackPanel Spacing="12">
+                    <TextBlock Tag="calculation.preview" Style="{StaticResource CardTitleStyle}" />
                     <TextBlock x:Name="PreviewText" FontSize="13" TextWrapping="Wrap" />
-                    <TextBlock Tag="calculation.mosqueNote" FontSize="12"
-                               Opacity="0.7" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" Tag="calculation.mosqueNote" />
                 </StackPanel>
             </Border>
         </StackPanel>

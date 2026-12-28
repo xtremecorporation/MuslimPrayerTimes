@@ -9,21 +9,20 @@
             <TextBlock Tag="focus.subtitle" Style="{StaticResource SectionSubtitleStyle}" />
 
             <Border Style="{StaticResource CardStyle}">
-                <StackPanel Spacing="14">
+                <StackPanel Spacing="12">
                     <ToggleSwitch x:Name="EnableToggle" Tag="focus.enable"
                                   Toggled="EnableToggle_Toggled" />
                     <NumberBox x:Name="DurationBox" Tag="focus.duration"
                                Width="220" Minimum="2" Maximum="45"
                                SpinButtonPlacementMode="Compact"
                                ValueChanged="DurationBox_ValueChanged" />
-                    <ComboBox x:Name="BlurCombo" Tag="focus.blur" MinWidth="280"
+                    <ComboBox x:Name="BlurCombo" Tag="focus.blur" MinWidth="320"
                               SelectionChanged="BlurCombo_SelectionChanged" />
                     <ComboBox x:Name="TriggerCombo" Tag="focus.trigger" MinWidth="320"
                               SelectionChanged="TriggerCombo_SelectionChanged" />
                     <ToggleSwitch x:Name="EmergencyToggle" Tag="focus.emergencyExit"
                                   Toggled="EmergencyToggle_Toggled" />
-                    <TextBlock Tag="focus.emergencyExit.note" FontSize="12"
-                               Opacity="0.7" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" Tag="focus.emergencyExit.note" />
                     <Button x:Name="TryButton" Tag="focus.try"
                             Click="TryButton_Click" />
                 </StackPanel>

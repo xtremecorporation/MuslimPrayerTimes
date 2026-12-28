@@ -79,14 +79,14 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "pack-velopack.ps1 failed" }
           } catch {
             if (Test-Path publish.log) {
-              Select-String -Path publish.log -Pattern "error|failed|exception" -Context 0,1 |
+              Select-String -Path publish.log -Pattern "error|failed|exception|MISSING publish" -Context 0,1 |
                 Select-Object -First 40 |
                 ForEach-Object {
                   $line = $_.Line.Trim()
                   if ($_.Context.PostContext) {
                     $line = "$line $($_.Context.PostContext[0].Trim())"
                   }
-                  if ($line.Length -gt 400) { $line = $line.Substring(0, 400) }
+                  if ($line.Length -gt 900) { $line = $line.Substring(0, 900) }
                   Write-Host "::error::$line"
                 }
             }

@@ -4,11 +4,11 @@ using Xunit;
 namespace PrayerCore.Tests;
 
 /// <summary>
-/// Ishraq, tabular Hijri conversion, and the two countdown modes
+/// Ishraq, Umm al-Qura Hijri conversion, and the two countdown modes
 /// (parity additions). Hijri expected values name their sources; the
-/// tabular calendar is arithmetic, so agreement with Umm al-Qura /
-/// moon-sighting dates is expected only within a day, and the tests say
-/// exactly where they agree and where they deliberately differ.
+/// calendar is Umm al-Qura for 1356-1500 AH with a tabular fallback
+/// outside that range (see ElevationAndUmmAlQuraTests for the table
+/// edges and the cross-check against UmAlQuraCalendar).
 /// </summary>
 public class ParityAdditionsTests
 {
@@ -52,15 +52,14 @@ public class ParityAdditionsTests
             }));
     }
 
-    // ---- Hijri (tabular) ----------------------------------------------
+    // ---- Hijri (Umm al-Qura) ------------------------------------------
 
     [Fact]
     public void Hijri_1Ramadan1447_Is18February2026()
     {
         // Source: Umm al-Qura calendar listings give 1 Ramadan 1447 =
         // Wednesday 18 February 2026 (ummalquracalendar.org; also
-        // Muhammadiyah announcement aligning with Umm al-Qura). The
-        // tabular calendar agrees on this date.
+        // Muhammadiyah announcement aligning with Umm al-Qura).
         Assert.Equal(
             new HijriDate(1447, 9, 1),
             HijriCalendar.FromGregorian(new DateOnly(2026, 2, 18)));
@@ -74,26 +73,28 @@ public class ParityAdditionsTests
     {
         // Source: Umm al-Qura listings give Eid al-Fitr 1447
         // (1 Shawwal) = Friday 20 March 2026, Ramadan 1447 having 30 days
-        // (18 Feb - 19 Mar). Tabular Ramadan also has 30 days, so the
-        // calendars agree here too.
+        // (18 Feb - 19 Mar).
         Assert.Equal(
             new HijriDate(1447, 10, 1),
             HijriCalendar.FromGregorian(new DateOnly(2026, 3, 20)));
     }
 
     [Fact]
-    public void Hijri_TabularCanDifferFromUmmAlQuraByADay()
+    public void Hijri_1Muharram1447_Is26June2025()
     {
-        // 1 Muharram 1447 in Umm al-Qura was 26 June 2025; the tabular
-        // calendar gives 27 June 2025. This one-day difference is exactly
-        // what the -2..+2 adjustment setting is for: with adjustment -1
-        // the displayed date matches Umm al-Qura.
+        // Umm al-Qura 1 Muharram 1447 was 26 June 2025. (The tabular
+        // calendar this replaced gave 27 June — one of the dates where
+        // the two differ.) The -2..+2 adjustment still shifts the
+        // displayed date for local moon sighting.
         Assert.Equal(
             new HijriDate(1447, 1, 1),
+            HijriCalendar.FromGregorian(new DateOnly(2025, 6, 26)));
+        Assert.Equal(
+            new HijriDate(1447, 1, 2),
             HijriCalendar.FromGregorian(new DateOnly(2025, 6, 27)));
         Assert.Equal(
             new HijriDate(1447, 1, 1),
-            HijriCalendar.FromGregorian(new DateOnly(2025, 6, 26), adjustmentDays: 1));
+            HijriCalendar.FromGregorian(new DateOnly(2025, 6, 27), adjustmentDays: -1));
     }
 
     [Fact]
@@ -101,14 +102,14 @@ public class ParityAdditionsTests
     {
         var date = new DateOnly(2026, 12, 29);
         HijriDate plain = HijriCalendar.FromGregorian(date);
-        // Tabular value for this date (Umm al-Qura is one day ahead here).
-        Assert.Equal(new HijriDate(1448, 7, 19), plain);
+        // Umm al-Qura value for this date.
+        Assert.Equal(new HijriDate(1448, 7, 20), plain);
 
         Assert.Equal(
-            new HijriDate(1448, 7, 20),
+            new HijriDate(1448, 7, 21),
             HijriCalendar.FromGregorian(date, adjustmentDays: 1));
         Assert.Equal(
-            new HijriDate(1448, 7, 17),
+            new HijriDate(1448, 7, 18),
             HijriCalendar.FromGregorian(date, adjustmentDays: -2));
 
         for (int adjustment = -2; adjustment <= 2; adjustment++)
@@ -126,20 +127,22 @@ public class ParityAdditionsTests
     [Fact]
     public void Hijri_MonthLengthsAndLeapYears()
     {
+        // Umm al-Qura month lengths (published calendar): 1447 has
+        // 355 days with the extra day in Jumada al-Ula, not in
+        // Dhu al-Hijjah; 1448 also has 355, ending with a 30-day
+        // Dhu al-Hijjah. Neither matches the tabular pattern.
         Assert.Equal(30, HijriCalendar.DaysInMonth(1447, 1));  // Muharram
         Assert.Equal(29, HijriCalendar.DaysInMonth(1447, 2));  // Safar
         Assert.Equal(30, HijriCalendar.DaysInMonth(1447, 9));  // Ramadan
-        // 1447 is a leap year in the 30-year cycle (position 7),
-        // so Dhu al-Hijjah has 30 days; 1448 (position 8) does not.
         Assert.True(HijriCalendar.IsLeapYear(1447));
         Assert.Equal(355, HijriCalendar.DaysInYear(1447));
-        Assert.Equal(30, HijriCalendar.DaysInMonth(1447, 12));
-        Assert.False(HijriCalendar.IsLeapYear(1448));
-        Assert.Equal(354, HijriCalendar.DaysInYear(1448));
-        Assert.Equal(29, HijriCalendar.DaysInMonth(1448, 12));
+        Assert.Equal(29, HijriCalendar.DaysInMonth(1447, 12));
+        Assert.True(HijriCalendar.IsLeapYear(1448));
+        Assert.Equal(355, HijriCalendar.DaysInYear(1448));
+        Assert.Equal(30, HijriCalendar.DaysInMonth(1448, 12));
 
         Assert.Throws<ArgumentOutOfRangeException>(
-            () => HijriCalendar.ToGregorian(new HijriDate(1448, 12, 30)));
+            () => HijriCalendar.ToGregorian(new HijriDate(1447, 12, 30)));
         Assert.Throws<ArgumentOutOfRangeException>(
             () => HijriCalendar.ToGregorian(new HijriDate(1447, 2, 30)));
     }

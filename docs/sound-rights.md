@@ -79,10 +79,25 @@ file-এর বর্তমান অবস্থা যাচাই করত�
   থেকে যাচাই করে নেওয়া, অথবা নিজেরা তৈরি করা (synthesized chime
   নিজেদের বানালে অধিকার সম্পূর্ণ নিজেদের — soft chime-এর জন্য এটাই
   সবচেয়ে পরিষ্কার পথ)
-- ফজরের আলাদা আজান ("আসসালাতু খাইরুম মিনান নাউম"সহ): অধিকার-পরিষ্কার
-  তৈরি recording খুঁজে পাওয়া এই যাচাইয়ে নিশ্চিত হয়নি (**অযাচাই**) —
-  catalog-এ তোলার আগে আলাদা খোঁজ ও যাচাই লাগবে; না পেলে নিজস্ব
-  recording করানোই পথ
+- ফজরের আলাদা আজান ("আসসালাতু খাইরুম মিনান নাউম"সহ): **পাওয়া গেছে
+  ও catalog-এ তোলা হয়েছে (২০২৬-১২-২৯ যাচাই)** —
+  "Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012",
+  Islamic Center Malmö (মুয়াজ্জিন Besim Azemi)
+  - License: **CC BY 3.0** (YouTube-এর Creative Commons option থেকে
+    আমদানি; Commons পৃষ্ঠায় attribution "Islamic Center Malmö" স্পষ্ট,
+    YouTubeReviewBot ২০২০-০২-১২ তারিখে license যাচাই করেছে)
+  - URL: https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm
+  - মূল file: video ৪ মিনিট ৮ সেকেন্ড, ৭৪.৭৫ MB; audio অংশ বের করে
+    loudness-normalize করে `catalog/sounds/adhan-fajr-malmo.mp3`
+    (১২৮ kbps MP3, ২৪৭.৫৫ সেকেন্ড) করা হয়েছে — পরিবর্তনের উল্লেখ
+    catalog credit ও `NOTICE.md`-তে আছে
+  - ফজরের বাড়তি বাক্য ("আসসালাতু খাইরুম মিনান নাউম") এই recording-এ
+    আছে বলে একাধিক স্বতন্ত্র প্রকল্পের যাচাইয়ে নিশ্চিত (একটি প্রকল্প
+    পুরো recording শুনে ফজরের বাক্যসহ গ্রহণ করেছে); নিজে শুনে যাচাই
+    এখনো বাকি — Rayhan-এর শোনা অনুমোদন লাগবে
+  - আগের placeholder সুর catalog তালিকা থেকে সরানো হয়েছে; wav file-টা
+    আপাতত fallback হিসেবে রাখা আছে, অ্যাপের কোডে default id
+    `adhan-fajr-malmo` বসলে সেটাও সরানো যাবে
 
 ## নিয়ম (catalog-এর প্রতিটি শব্দের জন্য)
 
@@ -104,6 +119,6 @@ file-এর বর্তমান অবস্থা যাচাই করত�
 - Mac repo-র recording আসলে কোথা থেকে এসেছে (লেখককে জিজ্ঞেস না করে
   জানা যাবে না; চাইলে GitHub issue দিয়ে জিজ্ঞেস করা যেতে পারে —
   সিদ্ধান্ত Rayhan-এর)
-- উপরের Commons recording দুটির শব্দের মান (শুনে যাচাই হয়নি)
-- ফজরের আজানের অধিকার-পরিষ্কার recording-এর উৎস
+- উপরের Commons recordingগুলোর শব্দের মান (শুনে যাচাই হয়নি;
+  ফজরের Malmö recording-এর ক্ষেত্রেও Rayhan-এর শোনা বাকি)
 - Madinah recording-এর মূল Freesound পৃষ্ঠার বর্তমান license অবস্থা

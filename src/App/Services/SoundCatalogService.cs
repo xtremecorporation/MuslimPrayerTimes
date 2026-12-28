@@ -27,7 +27,7 @@ public sealed class SoundCatalogService
         new Dictionary<string, string>
         {
             [SoundCategories.Adhan] = "adhan-makkah",
-            [SoundCategories.FajrAdhan] = "builtin-fajr-adhan-placeholder",
+            [SoundCategories.FajrAdhan] = "adhan-fajr-malmo",
             [SoundCategories.Reminder] = "builtin-reminder-soft",
             [SoundCategories.Iqamah] = "builtin-iqamah-tone",
             [SoundCategories.Notification] = "builtin-notification-chime",

@@ -4,14 +4,20 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Grid x:Name="Root">
-        <!-- Night-sky gradient -->
-        <Grid.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                <GradientStop Color="#06121F" Offset="0" />
-                <GradientStop Color="#0A2E2A" Offset="0.55" />
-                <GradientStop Color="#0D5C3F" Offset="1" />
-            </LinearGradientBrush>
-        </Grid.Background>
+        <!-- Night-sky scrim over the acrylic backdrop (real desktop blur,
+             set in code-behind per blur intensity). The gradient stops are
+             named so code can fade their alpha: Low lets the blurred desktop
+             show through, Opaque is a solid cover. Default colours here are
+             fully opaque, so the overlay is safe even if acrylic fails. -->
+        <Border x:Name="Scrim">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop x:Name="ScrimTopStop" Color="#06121F" Offset="0" />
+                    <GradientStop x:Name="ScrimMidStop" Color="#0A2E2A" Offset="0.55" />
+                    <GradientStop x:Name="ScrimBottomStop" Color="#0D5C3F" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
 
         <!-- Eight-pointed star pattern + soft glow, drawn in code-behind -->
         <Canvas x:Name="PatternCanvas" IsHitTestVisible="False" />
@@ -43,6 +49,8 @@
                        FontWeight="SemiBold" HorizontalAlignment="Center" />
             <Button x:Name="DismissButton" Tag="focus.dismiss"
                     HorizontalAlignment="Center" Margin="0,10,0,0"
+                    MinWidth="180" Padding="28,10" FontSize="15"
+                    CornerRadius="20"
                     Click="DismissButton_Click" />
             <TextBlock x:Name="ShortcutHintText" FontSize="12" Opacity="0.65"
                        Foreground="White" HorizontalAlignment="Center" />
