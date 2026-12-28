@@ -1,0 +1,256 @@
+using System.Text.Json.Serialization;
+
+namespace PrayerTimes.App.Models;
+
+/// <summary>One chosen sound for one alert of one prayer.</summary>
+public sealed class SoundChoice
+{
+    public SoundSource Source { get; set; } = SoundSource.Bundled;
+
+    /// <summary>Bundled id ("builtin-adhan-placeholder") or catalog id ("adhan-makkah").</summary>
+    public string? Id { get; set; }
+
+    /// <summary>Display name captured when chosen (catalog names are localized there).</summary>
+    public string? DisplayName { get; set; }
+
+    /// <summary>Absolute path when <see cref="Source"/> is CustomFile.</summary>
+    public string? CustomFilePath { get; set; }
+
+    public SoundChoice Clone() => new()
+    {
+        Source = Source, Id = Id, DisplayName = DisplayName, CustomFilePath = CustomFilePath,
+    };
+
+    public static SoundChoice Bundled(string id, string name) =>
+        new() { Source = SoundSource.Bundled, Id = id, DisplayName = name };
+
+    public static SoundChoice Silent() => new() { Source = SoundSource.Silent, DisplayName = "Silent" };
+}
+
+/// <summary>
+/// Per-prayer notification matrix + inherit-based overrides (docs/parity.md 3.4).
+/// Matrix toggles: Notify (toast at prayer time), Adhan (full adhan audio),
+/// Remind (early reminder). Sound / reminder lead / iqamah offset are overrides:
+/// null means "inherit the Defaults section value".
+/// Sunrise never gets adhan or iqamah.
+/// </summary>
+public sealed class PrayerAlertSettings
+{
+    public bool Notify { get; set; } = true;
+    public bool Adhan { get; set; }
+    public bool Remind { get; set; }
+
+    /// <summary>Sound override; null = inherit default sound / adhan.</summary>
+    public SoundChoice? SoundOverride { get; set; }
+    /// <summary>Reminder lead override (0–45); null = inherit default.</summary>
+    public int? ReminderMinutesOverride { get; set; }
+    /// <summary>Iqamah offset override (0–45, 0 = off); null = inherit default.</summary>
+    public int? IqamahMinutesOverride { get; set; }
+
+    /// <summary>0.0–1.0, per prayer (plan extra).</summary>
+    public double Volume { get; set; } = 0.9;
+    /// <summary>Seconds over which the sound fades in (0 = instant; plan extra).</summary>
+    public int FadeInSeconds { get; set; }
+
+    public int EffectiveReminderMinutes(AppSettings settings) =>
+        Math.Clamp(ReminderMinutesOverride ?? settings.DefaultReminderMinutes, 0, 45);
+
+    public int EffectiveIqamahMinutes(AppSettings settings) =>
+        Math.Clamp(IqamahMinutesOverride ?? settings.DefaultIqamahMinutes, 0, 45);
+
+    /// <summary>
+    /// The sound that actually plays at prayer time: override first; otherwise the
+    /// adhan (category default / chosen adhan) when Adhan or the global full-adhan
+    /// default is on; otherwise the Defaults-section sound.
+    /// </summary>
+    public SoundChoice EffectivePrayerSound(AppSettings settings, PrayerName prayer)
+    {
+        if (SoundOverride is not null) return SoundOverride;
+        if (Adhan || settings.DefaultPlayFullAdhan)
+            return prayer == PrayerName.Fajr
+                ? SoundChoice.Bundled("builtin-fajr-adhan-placeholder", "Fajr Adhan (placeholder tone)")
+                : SoundChoice.Bundled("adhan-makkah", "Makkah");
+        return settings.DefaultSound;
+    }
+}
+
+/// <summary>
+/// Everything the app persists. Stored as JSON in %LocalAppData%\PrayerTimes\settings.json
+/// with a settings.json.bak backup copy (see SettingsService).
+/// Defaults are the Bangladesh defaults from the plan: Karachi method, Hanafi Asr.
+/// </summary>
+public sealed class AppSettings
+{
+    /// <summary>Schema version for future migrations.</summary>
+    public int SchemaVersion { get; set; } = 1;
+
+    /// <summary>False until the first-run setup wizard finishes.</summary>
+    public bool SetupCompleted { get; set; }
+
+    // ---- General ----
+    public string LanguageCode { get; set; } = "en";
+    public AppTheme Theme { get; set; } = AppTheme.System;
+    public bool AutoStart { get; set; } = true;
+    public TrayLabelStyle LabelStyle { get; set; } = TrayLabelStyle.IconNameAndCountdown;
+    public CountdownMode CountdownMode { get; set; } = CountdownMode.NextPrayer;
+    public bool ShowIshraq { get; set; }
+    public bool ShowHijriDate { get; set; } = true;
+    /// <summary>Hijri day adjustment, -2..+2 (parity).</summary>
+    public int HijriAdjustmentDays { get; set; }
+    public bool Use24HourTime { get; set; }
+    public bool ShowSecondsInCountdown { get; set; } = true;
+    public bool AutoCheckForUpdates { get; set; } = true;
+
+    // ---- Location ----
+    public string? CountryCode { get; set; }          // ISO 3166-1 alpha-2, e.g. "BD"
+    public string? CountryName { get; set; }
+    public string? CityName { get; set; }
+    public double Latitude { get; set; } = 23.8103;    // Dhaka until setup runs
+    public double Longitude { get; set; } = 90.4125;
+    public string TimeZoneId { get; set; } = "Bangladesh Standard Time";
+    public bool UseAutoLocation { get; set; }
+    public LocationMode LocationMode { get; set; } = LocationMode.Automatic;
+    public double ElevationMeters { get; set; }
+    public TimeZoneMode TimeZoneMode { get; set; } = TimeZoneMode.FollowSystem;
+    /// <summary>Auto-pick calculation method from country; turning method by hand
+    /// switches this off (parity), it can be re-enabled in Calculation.</summary>
+    public bool AutoDetectMethod { get; set; }
+
+    // ---- Calculation ----
+    public string CalculationMethodId { get; set; } = "Karachi";
+    public Madhab Madhab { get; set; } = Madhab.Hanafi;
+    public HighLatitudeRule HighLatitudeRule { get; set; } = HighLatitudeRule.Automatic;
+    public TimeSource TimeSource { get; set; } = TimeSource.Calculated;
+    /// <summary>Manual (fixed) jamaat times "HH:mm" per prayer (parity defaults).</summary>
+    public Dictionary<string, string> ManualFixedTimes { get; set; } = new()
+    {
+        ["Fajr"] = "05:00", ["Dhuhr"] = "13:30", ["Asr"] = "17:00",
+        ["Maghrib"] = "18:30", ["Isha"] = "20:00",
+    };
+    /// <summary>Manual mode: adhan/reminder this many minutes before jamaat (0–60).</summary>
+    public int AdhanBeforeJamaatMinutes { get; set; } = 15;
+    /// <summary>Manual mode: keep Sunrise/waqt boundaries astronomical.</summary>
+    public bool FollowWaqtForSunrise { get; set; } = true;
+    /// <summary>Manual method editor extras (parity). PrayerCore's manual parameters
+    /// currently accept Fajr/Isha angles only; these are stored for the editor and
+    /// applied when PrayerCore grows support — see PrayerCoreAdapter note.</summary>
+    public double ManualHorizonAngle { get; set; } = 0.833;
+    public int ManualAsrShadowFactor { get; set; } = 2;
+    /// <summary>Manual method only.</summary>
+    public double ManualFajrAngle { get; set; } = 18.0;
+    public double ManualIshaAngle { get; set; } = 18.0;
+    /// <summary>Manual method only: if &gt; 0, Isha = Maghrib + this many minutes instead of angle.</summary>
+    public int ManualIshaIntervalMinutes { get; set; }
+    /// <summary>Per-prayer manual minute adjustment (match the local mosque).</summary>
+    public Dictionary<string, int> Adjustments { get; set; } = new();
+    /// <summary>
+    /// Precaution minutes: added to prayer start times so a prayer is never announced early
+    /// (Sunrise is moved earlier by the same amount). Applied inside PrayerCore options.
+    /// </summary>
+    public int PrecautionMinutes { get; set; }
+
+    // ---- Notifications & sound ----
+    /// <summary>Master switch (parity): off = no scheduled alerts at all.</summary>
+    public bool NotificationsEnabled { get; set; } = true;
+    public bool ToastNotificationsEnabled { get; set; } = true;
+    // Defaults section (parity 3.4): applies unless a prayer overrides it.
+    public SoundChoice DefaultSound { get; set; } =
+        SoundChoice.Bundled("builtin-notification-chime", "Gentle Chime");
+    public bool DefaultPlayFullAdhan { get; set; }
+    /// <summary>Default early reminder lead, 0 = off (range 0–45).</summary>
+    public int DefaultReminderMinutes { get; set; }
+    /// <summary>Default iqamah offset, 0 = off (range 0–45).</summary>
+    public int DefaultIqamahMinutes { get; set; }
+    // Focus Mode (parity 3.5)
+    public bool FocusEnabled { get; set; }
+    public int FocusDurationMinutes { get; set; } = 15;
+    public FocusBlur FocusBlur { get; set; } = FocusBlur.Medium;
+    public FocusTrigger FocusTrigger { get; set; } = FocusTrigger.Obligatory;
+    public bool FocusEmergencyExit { get; set; } = true;
+    /// <summary>Show a "missed prayer" toast after wake-up / late start.</summary>
+    public bool NotifyMissedPrayers { get; set; } = true;
+    public Dictionary<string, PrayerAlertSettings> Prayers { get; set; } = CreateDefaultPrayers();
+
+    /// <summary>Last moment the scheduler was alive (UTC) — drives missed-prayer notices.</summary>
+    public DateTimeOffset? LastSeenUtc { get; set; }
+
+    /// <summary>Last update check (UTC), shown in About.</summary>
+    public DateTimeOffset? LastUpdateCheckUtc { get; set; }
+
+    [JsonIgnore]
+    public string LocationDisplay =>
+        string.IsNullOrWhiteSpace(CityName)
+            ? (CountryName ?? "")
+            : (string.IsNullOrWhiteSpace(CountryName) ? CityName! : $"{CityName}, {CountryName}");
+
+    public PrayerAlertSettings For(PrayerName prayer)
+    {
+        var key = prayer.ToString();
+        if (!Prayers.TryGetValue(key, out var value))
+        {
+            value = DefaultFor(prayer);
+            Prayers[key] = value;
+        }
+        return value;
+    }
+
+    public int AdjustmentFor(PrayerName prayer) =>
+        Adjustments.TryGetValue(prayer.ToString(), out var minutes) ? minutes : 0;
+
+    public void SetAdjustment(PrayerName prayer, int minutes) =>
+        Adjustments[prayer.ToString()] = Math.Clamp(minutes, -60, 60);
+
+    private static Dictionary<string, PrayerAlertSettings> CreateDefaultPrayers() =>
+        Enum.GetValues<PrayerName>().ToDictionary(p => p.ToString(), DefaultFor);
+
+    private static PrayerAlertSettings DefaultFor(PrayerName prayer)
+    {
+        // Parity defaults: Notify on (Sunrise off), Adhan off,
+        // Remind on for Dhuhr (20m) and Maghrib (10m) only.
+        var settings = new PrayerAlertSettings
+        {
+            Notify = prayer != PrayerName.Sunrise,
+            Adhan = false,
+            Remind = prayer is PrayerName.Dhuhr or PrayerName.Maghrib,
+            ReminderMinutesOverride = prayer switch
+            {
+                PrayerName.Dhuhr => 20,
+                PrayerName.Maghrib => 10,
+                _ => null,
+            },
+        };
+        if (prayer == PrayerName.Fajr)
+            settings.FadeInSeconds = 10;
+        return settings;
+    }
+
+    /// <summary>Repairs anything a hand-edited / older settings file might be missing.</summary>
+    public void Normalize()
+    {
+        Prayers ??= CreateDefaultPrayers();
+        Adjustments ??= new Dictionary<string, int>();
+        DefaultSound ??= SoundChoice.Bundled("builtin-notification-chime", "Gentle Chime");
+        ManualFixedTimes ??= new Dictionary<string, string>();
+        foreach (var prayer in Enum.GetValues<PrayerName>())
+        {
+            var p = For(prayer);
+            if (p.ReminderMinutesOverride is not null)
+                p.ReminderMinutesOverride = Math.Clamp(p.ReminderMinutesOverride.Value, 0, 45);
+            if (p.IqamahMinutesOverride is not null)
+                p.IqamahMinutesOverride = Math.Clamp(p.IqamahMinutesOverride.Value, 0, 45);
+            p.Volume = Math.Clamp(p.Volume, 0.0, 1.0);
+            p.FadeInSeconds = Math.Clamp(p.FadeInSeconds, 0, 120);
+        }
+        DefaultReminderMinutes = Math.Clamp(DefaultReminderMinutes, 0, 45);
+        DefaultIqamahMinutes = Math.Clamp(DefaultIqamahMinutes, 0, 45);
+        HijriAdjustmentDays = Math.Clamp(HijriAdjustmentDays, -2, 2);
+        AdhanBeforeJamaatMinutes = Math.Clamp(AdhanBeforeJamaatMinutes, 0, 60);
+        FocusDurationMinutes = Math.Clamp(FocusDurationMinutes, 2, 45);
+        Latitude = Math.Clamp(Latitude, -90, 90);
+        Longitude = Math.Clamp(Longitude, -180, 180);
+        PrecautionMinutes = Math.Clamp(PrecautionMinutes, 0, 30);
+        if (string.IsNullOrWhiteSpace(LanguageCode)) LanguageCode = "en";
+        if (string.IsNullOrWhiteSpace(TimeZoneId)) TimeZoneId = TimeZoneInfo.Local.Id;
+        CalculationMethodId = CalculationMethods.ById(CalculationMethodId).Id;
+    }
+}

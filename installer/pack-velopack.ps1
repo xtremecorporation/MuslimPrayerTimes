@@ -1,0 +1,97 @@
+<#
+.SYNOPSIS
+  Builds Muslim Prayer Times end to end on Windows:
+    1. dotnet publish (WinUI 3, unpackaged, self-contained, win-x64)
+    2. Velopack pack  -> Releases\ (Setup.exe, *-full.nupkg, *-delta.nupkg,
+       releases.win.json) — upload ALL of these to the GitHub release; the
+       installed app reads the feed from releases/latest/download directly.
+    3. Copies the Velopack Setup.exe to installer\payload\ and compiles the
+       Inno Setup classic installer around it (when ISCC is available).
+
+.EXAMPLE
+  .\pack-velopack.ps1 -Version 1.0.0
+  .\pack-velopack.ps1 -Version 1.0.1 -PreviousReleasesDir .\Releases
+    (point at the previous release folder so a delta package is produced)
+#>
+param(
+    [Parameter(Mandatory = $true)][string]$Version,
+    [string]$Configuration = "Release",
+    [string]$Runtime = "win-x64",
+    [string]$PreviousReleasesDir = "",
+    [switch]$SkipInno
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot   = Split-Path -Parent $PSScriptRoot
+$AppProject = Join-Path $RepoRoot "src\App\PrayerTimes.App.csproj"
+$PublishDir = Join-Path $RepoRoot "artifacts\publish"
+$ReleasesDir = Join-Path $RepoRoot "artifacts\Releases"
+$PayloadDir = Join-Path $PSScriptRoot "payload"
+$PackId     = "PrayerTimes"
+$MainExe    = "PrayerTimes.App.exe"
+$IconPath   = Join-Path $RepoRoot "src\App\Assets\AppIcon.ico"
+
+Write-Host "== Publish ($Configuration, $Runtime, self-contained) ==" -ForegroundColor Cyan
+if (Test-Path $PublishDir) { Remove-Item $PublishDir -Recurse -Force }
+dotnet publish $AppProject -c $Configuration -r $Runtime --self-contained true `
+    -p:Version=$Version -p:InformationalVersion=$Version `
+    -o $PublishDir
+if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
+
+# Velopack CLI (vpk) — install once per machine/CI runner.
+if (-not (Get-Command vpk -ErrorAction SilentlyContinue)) {
+    Write-Host "Installing Velopack CLI (vpk)..." -ForegroundColor Cyan
+    dotnet tool install -g vpk
+    $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+}
+
+Write-Host "== Velopack pack $Version ==" -ForegroundColor Cyan
+New-Item -ItemType Directory -Force $ReleasesDir | Out-Null
+$vpkArgs = @(
+    "pack",
+    "--packId", $PackId,
+    "--packVersion", $Version,
+    "--packDir", $PublishDir,
+    "--mainExe", $MainExe,
+    "--packTitle", "Muslim Prayer Times",
+    "--packAuthors", "X-TREME CORPORATION",
+    "--icon", $IconPath,
+    "--outputDir", $ReleasesDir
+)
+# Delta packages: vpk diffs against the previous full package when present
+# in the output dir; seed it from the previous release when asked.
+if ($PreviousReleasesDir -and (Test-Path $PreviousReleasesDir)) {
+    Copy-Item (Join-Path $PreviousReleasesDir "*-full.nupkg") $ReleasesDir -ErrorAction SilentlyContinue
+}
+& vpk @vpkArgs
+if ($LASTEXITCODE -ne 0) { throw "vpk pack failed" }
+
+# The Inno script embeds this bootstrapper as payload\MuslimPrayerTimes-Setup.exe
+New-Item -ItemType Directory -Force $PayloadDir | Out-Null
+$velopackSetup = Get-ChildItem $ReleasesDir -Filter "*Setup.exe" | Select-Object -First 1
+if (-not $velopackSetup) { throw "Velopack Setup.exe not found in $ReleasesDir" }
+Copy-Item $velopackSetup.FullName (Join-Path $PayloadDir "MuslimPrayerTimes-Setup.exe") -Force
+Write-Host "Velopack payload: $($velopackSetup.Name)" -ForegroundColor Green
+
+if (-not $SkipInno) {
+    $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+    if (-not $iscc) {
+        foreach ($candidate in @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe")) {
+            if (Test-Path $candidate) { $iscc = $candidate; break }
+        }
+    }
+    if ($iscc) {
+        Write-Host "== Inno Setup compile ==" -ForegroundColor Cyan
+        & $iscc "/DAppVersion=$Version" (Join-Path $PSScriptRoot "PrayerTimes.iss")
+        if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
+    } else {
+        Write-Warning "ISCC.exe not found — Inno installer not compiled. Install Inno Setup 6 and re-run, or compile installer\PrayerTimes.iss manually."
+    }
+}
+
+Write-Host ""
+Write-Host "Done. Upload to the GitHub release (tag v$Version):" -ForegroundColor Green
+Write-Host "  - installer\output\MuslimPrayerTimes-$Version-Setup.exe  (what users download)"
+Write-Host "  - artifacts\Releases\releases.win.json + *.nupkg        (Velopack update feed)"

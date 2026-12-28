@@ -1,0 +1,42 @@
+[
+  {
+    "id": "builtin-notification-chime",
+    "category": "notification",
+    "file": "sounds/builtin-notification-chime.wav",
+    "sha256": "6067713260a0de09b2d7a7a54483cb55dbdce3af6e4a337fdb033f0b9d395088",
+    "size": 171150,
+    "durationSec": 1.94
+  },
+  {
+    "id": "builtin-reminder-soft",
+    "category": "reminder",
+    "file": "sounds/builtin-reminder-soft.wav",
+    "sha256": "88b13f2cd6c85a9ed933cecce27cf22c2ef59cdb09d603f5e50b5a30e394ed96",
+    "size": 188792,
+    "durationSec": 2.14
+  },
+  {
+    "id": "builtin-iqamah-tone",
+    "category": "iqamah",
+    "file": "sounds/builtin-iqamah-tone.wav",
+    "sha256": "fc7cf1be834649dc0aaebf369ac325ff97a2d665fd7e0e22d8b81789047e31cf",
+    "size": 243476,
+    "durationSec": 2.76
+  },
+  {
+    "id": "builtin-adhan-placeholder",
+    "category": "adhan",
+    "file": "sounds/builtin-adhan-placeholder.wav",
+    "sha256": "59ea565a3feec543a297c764d6d6cd9f45e4df702175b4fe81d7a53557d89bbd",
+    "size": 501020,
+    "durationSec": 5.68
+  },
+  {
+    "id": "builtin-fajr-adhan-placeholder",
+    "category": "fajr-adhan",
+    "file": "sounds/builtin-fajr-adhan-placeholder.wav",
+    "sha256": "68c13978786dbe70c51f9c429b9c46973cad744641796df42f42730863a53163",
+    "size": 384596,
+    "durationSec": 4.36
+  }
+]

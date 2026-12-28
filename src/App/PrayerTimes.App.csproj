@@ -1,0 +1,98 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Windows Prayer Times — WinUI 3 (Windows App SDK), UNPACKAGED, SELF-CONTAINED.
+    - WindowsPackageType=None  -> no MSIX; runs as a plain .exe (Inno Setup + Velopack layout).
+    - WindowsAppSDKSelfContained=true + SelfContained publish -> the Windows App SDK runtime
+      and .NET ship inside the app folder; nothing has to be pre-installed on the user's PC.
+    Publish example (see installer/pack-velopack.ps1):
+      dotnet publish (Release, win-x64, self-contained)
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>PrayerTimes.App</RootNamespace>
+    <AssemblyName>PrayerTimes.App</AssemblyName>
+    <!-- Product name lives in AppInfo.cs (single place to change).
+         AssemblyName stays stable across the rename so Velopack/Inno paths do not break. -->
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <EnableMsixTooling>false</EnableMsixTooling>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!-- Custom Main in Program.cs so VelopackApp.Build().Run() runs before anything else. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <!-- Version is normally stamped by the packaging script / CI from the release tag. -->
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.250513003" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" />
+    <!-- Velopack: in-app auto-update (delta downloads from GitHub Releases). -->
+    <PackageReference Include="Velopack" Version="0.0.1298" />
+    <!-- System.Drawing: renders the dynamic tray icon (countdown minutes / prayer initial). -->
+    <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      PrayerCore is built by a separate agent in ../PrayerCore (net8.0 library).
+      ASSUMED project file name: PrayerCore.csproj. The App talks to it ONLY through
+      Services/PrayerCoreAdapter.cs, so if the real API differs, only that file changes.
+    -->
+    <ProjectReference Include="..\PrayerCore\PrayerCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Bundled assets: icon, language packs, default sounds, offline data. -->
+    <Content Include="Assets\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <!--
+      Country/city/flag data is produced by another agent/coordinator in ../../data.
+      When those files exist they are linked into the output as Data\...; when they do not
+      exist yet the build still succeeds and DataLoader falls back to Assets\Data / user data.
+      Real layout (coordinator data): data/countries.json, data/cities.json,
+      data/flags/<code>.svg (SVG flags, shown with SvgImageSource).
+    -->
+    <Content Include="..\..\data\countries.json" Condition="Exists('..\..\data\countries.json')" Link="Data\countries.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\data\cities.json" Condition="Exists('..\..\data\cities.json')" Link="Data\cities.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\data\flags\**\*" Condition="Exists('..\..\data\flags')" Link="Data\flags\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <!--
+      Bundled sounds + the catalog snapshot they belong to: rights-cleared
+      Makkah/Madinah adhan recordings and builtin-*.wav placeholder tones
+      (Fajr adhan, reminder, iqamah, notification). Copied to Sounds\ next to
+      the exe; these are the offline defaults. Further sounds arrive through
+      the remote catalog without an app update.
+    -->
+    <Content Include="..\..\catalog\sounds\*.wav;..\..\catalog\sounds\*.mp3" Condition="Exists('..\..\catalog\sounds')" Link="Sounds\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\catalog\catalog.json" Condition="Exists('..\..\catalog\catalog.json')" Link="Sounds\catalog.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,131 @@
+<Page
+    x:Class="PrayerTimes.App.Views.Pages.CalculationPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,24,32,32" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Tag="settings.calculation" Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Tag="calculation.subtitle" Style="{StaticResource SectionSubtitleStyle}" />
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Tag="calculation.timeSource" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <RadioButton x:Name="SourceCalculated" Tag="calculation.timeSource.calculated"
+                                     GroupName="TimeSource" Checked="TimeSource_Checked" />
+                        <RadioButton x:Name="SourceManual" Tag="calculation.timeSource.manual"
+                                     GroupName="TimeSource" Checked="TimeSource_Checked" />
+                    </StackPanel>
+                    <StackPanel x:Name="ManualFixedPanel" Spacing="10" Visibility="Collapsed">
+                        <Grid x:Name="ManualFixedGrid" ColumnSpacing="16" RowSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                        </Grid>
+                        <NumberBox x:Name="AdhanBeforeJamaatBox" Tag="calculation.adhanBeforeJamaat"
+                                   Width="260" Minimum="0" Maximum="60"
+                                   SpinButtonPlacementMode="Compact"
+                                   ValueChanged="AdhanBeforeJamaatBox_ValueChanged" />
+                        <ToggleSwitch x:Name="FollowWaqtToggle" Tag="calculation.followWaqt"
+                                      Toggled="FollowWaqtToggle_Toggled" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="14">
+                    <ToggleSwitch x:Name="AutoDetectMethodToggle" Tag="calculation.autoDetectMethod"
+                                  Toggled="AutoDetectMethodToggle_Toggled" />
+                    <ComboBox x:Name="MethodCombo" Tag="calculation.method"
+                              MinWidth="420" SelectionChanged="MethodCombo_SelectionChanged" />
+                    <TextBlock x:Name="MethodDetail" FontSize="12" Opacity="0.7" />
+
+                    <StackPanel x:Name="ManualPanel" Spacing="10" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <NumberBox x:Name="FajrAngleBox" Tag="calculation.fajrAngle"
+                                       Width="170" Minimum="0" Maximum="30"
+                                       SpinButtonPlacementMode="Compact"
+                                       ValueChanged="Manual_ValueChanged" />
+                            <NumberBox x:Name="IshaAngleBox" Tag="calculation.ishaAngle"
+                                       Width="170" Minimum="0" Maximum="30"
+                                       SpinButtonPlacementMode="Compact"
+                                       ValueChanged="Manual_ValueChanged" />
+                            <NumberBox x:Name="IshaIntervalBox" Tag="calculation.ishaInterval"
+                                       Width="200" Minimum="0" Maximum="240"
+                                       SpinButtonPlacementMode="Compact"
+                                       ValueChanged="Manual_ValueChanged" />
+                        </StackPanel>
+                        <TextBlock Tag="calculation.ishaInterval.note" FontSize="12"
+                                   Opacity="0.7" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <NumberBox x:Name="HorizonAngleBox" Tag="calculation.horizonAngle"
+                                       Width="220" Minimum="0" Maximum="5"
+                                       SpinButtonPlacementMode="Compact"
+                                       ValueChanged="Manual_ValueChanged" />
+                            <NumberBox x:Name="ShadowFactorBox" Tag="calculation.shadowFactor"
+                                       Width="200" Minimum="1" Maximum="2"
+                                       SpinButtonPlacementMode="Compact"
+                                       ValueChanged="Manual_ValueChanged" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Tag="calculation.madhab" FontWeight="SemiBold" />
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <RadioButton x:Name="MadhabHanafi" Tag="calculation.madhab.hanafi"
+                                         GroupName="Madhab" Checked="Madhab_Checked" />
+                            <RadioButton x:Name="MadhabStandard" Tag="calculation.madhab.standard"
+                                         GroupName="Madhab" Checked="Madhab_Checked" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <ComboBox x:Name="HighLatitudeCombo" Tag="calculation.highLatitude"
+                              MinWidth="320" SelectionChanged="HighLatitudeCombo_SelectionChanged" />
+                    <TextBlock Tag="calculation.highLatitude.note" FontSize="12"
+                               Opacity="0.7" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Tag="calculation.adjustments" FontWeight="SemiBold" />
+                    <TextBlock Tag="calculation.adjustments.note" FontSize="12"
+                               Opacity="0.7" TextWrapping="Wrap" />
+                    <Grid x:Name="AdjustmentsGrid" ColumnSpacing="16" RowSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                    </Grid>
+                    <NumberBox x:Name="PrecautionBox" Tag="calculation.precaution"
+                               Width="220" Minimum="0" Maximum="30"
+                               SpinButtonPlacementMode="Compact"
+                               ValueChanged="PrecautionBox_ValueChanged" />
+                    <TextBlock Tag="calculation.precaution.note" FontSize="12"
+                               Opacity="0.7" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="8">
+                    <TextBlock Tag="calculation.preview" FontWeight="SemiBold" />
+                    <TextBlock x:Name="PreviewText" FontSize="13" TextWrapping="Wrap" />
+                    <TextBlock Tag="calculation.mosqueNote" FontSize="12"
+                               Opacity="0.7" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

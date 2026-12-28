@@ -1,0 +1,250 @@
+<Window
+    x:Class="PrayerTimes.App.Views.SetupWizardWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:PrayerTimes.App.Helpers">
+
+    <Window.Resources>
+        <helpers:FlagImageConverter x:Key="FlagConverter" />
+        <DataTemplate x:Key="CountryTemplate">
+            <Grid Padding="4,6" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Width="38" Height="27" CornerRadius="3"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1">
+                    <Image Source="{Binding FlagPath, Converter={StaticResource FlagConverter}}"
+                           Stretch="UniformToFill" />
+                </Border>
+                <TextBlock Grid.Column="1" Text="{Binding Name}"
+                           VerticalAlignment="Center" FontSize="15" />
+                <TextBlock Grid.Column="2" Text="{Binding Code}" Opacity="0.55"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="CityTemplate">
+            <Grid Padding="4,6" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{Binding Name}" FontSize="15" />
+                    <TextBlock Text="{Binding DistrictLabel}" FontSize="11" Opacity="0.6" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Opacity="0.55" VerticalAlignment="Center">
+                    <Run Text="{Binding Lat}" /><Run Text=", " /><Run Text="{Binding Lon}" />
+                </TextBlock>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="Root">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Branded rail: wordmark + step tracker (parity onboarding) -->
+        <Border Grid.Column="0" Background="{StaticResource BrandGreenBrush}">
+            <StackPanel Padding="24,28,20,24" Spacing="14">
+                <Image x:Name="AppIconImage" Width="72" Height="72"
+                       HorizontalAlignment="Left" />
+                <TextBlock x:Name="RailAppName" Foreground="White" FontSize="20"
+                           FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock x:Name="RailTagline" Foreground="White" Opacity="0.8"
+                           FontSize="12" TextWrapping="Wrap" />
+                <StackPanel x:Name="StepTracker" Spacing="7" Margin="0,14,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Content pane -->
+        <Grid Grid.Column="1" Padding="32,28,32,24" RowSpacing="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Spacing="4">
+                <TextBlock x:Name="StepTitleText" FontSize="24" FontWeight="SemiBold" />
+                <TextBlock x:Name="StepHintText" FontSize="13" Opacity="0.75"
+                           TextWrapping="Wrap" />
+                <ProgressBar x:Name="StepProgress" Minimum="0" Maximum="10" Value="1"
+                             Margin="0,8,0,0" />
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1">
+                <Grid>
+                    <!-- 1 Country -->
+                    <Grid x:Name="CountryStep" RowSpacing="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBox x:Name="CountrySearch" Grid.Row="0" Tag="location.country.search"
+                                 TextChanged="CountrySearch_TextChanged" />
+                        <ListView x:Name="CountryList" Grid.Row="1" Height="430"
+                                  ItemTemplate="{StaticResource CountryTemplate}"
+                                  SelectionChanged="CountryList_SelectionChanged"
+                                  DoubleTapped="StepList_DoubleTapped" />
+                    </Grid>
+
+                    <!-- 2 Language -->
+                    <ListView x:Name="LanguageStep" Height="480" Visibility="Collapsed"
+                              SelectionChanged="LanguageList_SelectionChanged"
+                              DoubleTapped="StepList_DoubleTapped" />
+
+                    <!-- 3 City -->
+                    <Grid x:Name="CityStep" RowSpacing="10" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBox x:Name="CitySearch" Grid.Row="0" Tag="location.city.search"
+                                 TextChanged="CitySearch_TextChanged" />
+                        <ListView x:Name="CityList" Grid.Row="1" Height="330"
+                                  ItemTemplate="{StaticResource CityTemplate}"
+                                  SelectionChanged="CityList_SelectionChanged"
+                                  DoubleTapped="StepList_DoubleTapped" />
+                        <StackPanel Grid.Row="2" Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Button x:Name="DetectButton" Click="DetectButton_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE81D;" FontSize="14" />
+                                        <TextBlock Tag="location.autoDetect" />
+                                    </StackPanel>
+                                </Button>
+                                <ProgressRing x:Name="DetectProgress" Width="20" Height="20"
+                                              IsActive="False" Visibility="Collapsed" />
+                                <TextBlock x:Name="DetectStatus" FontSize="12" Opacity="0.75"
+                                           VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <NumberBox x:Name="LatitudeBox" Tag="location.latitude"
+                                           Width="180" Minimum="-90" Maximum="90"
+                                           SpinButtonPlacementMode="Compact"
+                                           ValueChanged="Coordinates_ValueChanged" />
+                                <NumberBox x:Name="LongitudeBox" Tag="location.longitude"
+                                           Width="180" Minimum="-180" Maximum="180"
+                                           SpinButtonPlacementMode="Compact"
+                                           ValueChanged="Coordinates_ValueChanged" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 4 Welcome -->
+                    <StackPanel x:Name="WelcomeStep" Spacing="16" Visibility="Collapsed">
+                        <TextBlock x:Name="WelcomeBenefits" FontSize="15"
+                                   TextWrapping="Wrap" LineHeight="26" />
+                    </StackPanel>
+
+                    <!-- 5 Location -->
+                    <StackPanel x:Name="LocationStep" Spacing="14" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <RadioButton x:Name="WizardModeAutomatic" Tag="location.mode.automatic"
+                                         GroupName="WizardLocationMode" Checked="WizardMode_Checked" />
+                            <RadioButton x:Name="WizardModeManual" Tag="location.mode.manual"
+                                         GroupName="WizardLocationMode" Checked="WizardMode_Checked" />
+                        </StackPanel>
+                        <TextBlock x:Name="WizardLocationSummary" FontSize="14"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Tag="wizard.location.privacy" FontSize="13"
+                                   Opacity="0.75" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <!-- 6 Calculation -->
+                    <StackPanel x:Name="CalculationStep" Spacing="14" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <RadioButton x:Name="WizardSourceCalculated" Tag="calculation.timeSource.calculated"
+                                         GroupName="WizardTimeSource" Checked="WizardTimeSource_Checked" />
+                            <RadioButton x:Name="WizardSourceManual" Tag="calculation.timeSource.manual"
+                                         GroupName="WizardTimeSource" Checked="WizardTimeSource_Checked" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="WizardAutoMethodToggle" Tag="calculation.autoDetectMethod"
+                                      Toggled="WizardAutoMethodToggle_Toggled" />
+                        <ComboBox x:Name="WizardMethodCombo" Tag="calculation.method"
+                                  MinWidth="420" SelectionChanged="WizardMethodCombo_SelectionChanged" />
+                        <StackPanel Spacing="6">
+                            <TextBlock Tag="calculation.madhab" FontWeight="SemiBold" />
+                            <RadioButton x:Name="WizardMadhabStandard" Tag="wizard.madhab.standard"
+                                         GroupName="WizardMadhab" Checked="WizardMadhab_Checked" />
+                            <RadioButton x:Name="WizardMadhabHanafi" Tag="wizard.madhab.hanafi"
+                                         GroupName="WizardMadhab" Checked="WizardMadhab_Checked" />
+                        </StackPanel>
+                        <NumberBox x:Name="WizardAdhanBeforeBox" Tag="calculation.adhanBeforeJamaat"
+                                   Width="280" Minimum="0" Maximum="60"
+                                   SpinButtonPlacementMode="Compact"
+                                   ValueChanged="WizardAdhanBeforeBox_ValueChanged" />
+                    </StackPanel>
+
+                    <!-- 7 Notifications -->
+                    <StackPanel x:Name="NotificationsStep" Spacing="14" Visibility="Collapsed">
+                        <ToggleSwitch x:Name="WizardNotificationsToggle" Tag="notifications.master"
+                                      Toggled="WizardNotificationsToggle_Toggled" />
+                        <ComboBox x:Name="WizardDefaultSoundCombo" Tag="notifications.defaultSound"
+                                  MinWidth="380" SelectionChanged="WizardDefaultSoundCombo_SelectionChanged" />
+                        <ToggleSwitch x:Name="WizardFullAdhanToggle" Tag="notifications.defaultFullAdhan"
+                                      Toggled="WizardFullAdhanToggle_Toggled" />
+                        <Button x:Name="WizardSampleButton" Tag="notifications.sample"
+                                Click="WizardSampleButton_Click" />
+                    </StackPanel>
+
+                    <!-- 8 Display -->
+                    <StackPanel x:Name="DisplayStep" Spacing="14" Visibility="Collapsed">
+                        <ComboBox x:Name="WizardLabelStyleCombo" Tag="general.labelStyle"
+                                  MinWidth="380" SelectionChanged="WizardLabelStyleCombo_SelectionChanged" />
+                        <TextBlock x:Name="WizardLabelStylePreview" FontSize="13"
+                                   Opacity="0.75" TextWrapping="Wrap" />
+                        <ComboBox x:Name="WizardCountdownModeCombo" Tag="general.countdownMode"
+                                  MinWidth="380" SelectionChanged="WizardCountdownModeCombo_SelectionChanged" />
+                        <ToggleSwitch x:Name="WizardHijriToggle" Tag="general.showHijri"
+                                      Toggled="WizardHijriToggle_Toggled" />
+                        <ToggleSwitch x:Name="WizardIshraqToggle" Tag="general.showIshraq"
+                                      Toggled="WizardIshraqToggle_Toggled" />
+                    </StackPanel>
+
+                    <!-- 9 Focus -->
+                    <StackPanel x:Name="FocusStep" Spacing="14" Visibility="Collapsed">
+                        <ToggleSwitch x:Name="WizardFocusToggle" Tag="focus.enable"
+                                      Toggled="WizardFocusToggle_Toggled" />
+                        <ComboBox x:Name="WizardFocusTriggerCombo" Tag="focus.trigger"
+                                  MinWidth="380" SelectionChanged="WizardFocusTriggerCombo_SelectionChanged" />
+                        <TextBlock Tag="focus.subtitle" FontSize="13"
+                                   Opacity="0.75" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <!-- 10 Done -->
+                    <StackPanel x:Name="DoneStep" Spacing="14" Visibility="Collapsed">
+                        <TextBlock x:Name="DoneSummary" FontSize="15"
+                                   TextWrapping="Wrap" LineHeight="26" />
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- Footer -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="SkipButton" Grid.Column="0" Tag="wizard.skip"
+                        Click="SkipButton_Click" />
+                <Button x:Name="BackButton" Grid.Column="1" Tag="wizard.back"
+                        Click="BackButton_Click" Visibility="Collapsed" Margin="10,0,0,0" />
+                <TextBlock x:Name="SummaryText" Grid.Column="2" FontSize="12"
+                           Opacity="0.7" VerticalAlignment="Center"
+                           HorizontalAlignment="Center" TextWrapping="Wrap" />
+                <Button x:Name="NextButton" Grid.Column="3" Tag="wizard.next"
+                        Click="NextButton_Click" IsEnabled="False"
+                        Style="{StaticResource AccentButtonStyle}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,25 @@
+Muslim Prayer Times
+Copyright (c) X-TREME CORPORATION. All rights reserved.
+
+Made with love in Bangladesh.
+
+This application is provided free of charge. You may install and use it on
+your own computers. You may not sell it, rent it, or redistribute modified
+copies as your own product.
+
+Prayer times are calculated on your device from astronomical formulas.
+Calculated times can differ from your local mosque by a few minutes; the
+app provides manual adjustment settings to match your mosque exactly.
+Always confirm important times with your local mosque.
+
+The application collects no personal data: no account, no tracking, no
+advertising. Your location never leaves your device. The app connects to
+the internet only to check for updates and to refresh its sound and
+language catalog.
+
+Bundled placeholder tones are original creations of X-TREME CORPORATION.
+Downloadable catalog recordings carry their own credit and license, shown
+in the app next to each sound. Flag, country and city data come from open
+datasets as credited in the project repository.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

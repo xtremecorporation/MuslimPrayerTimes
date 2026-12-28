@@ -1,0 +1,327 @@
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using PrayerTimes.App.Helpers;
+using PrayerTimes.App.Models;
+using PrayerTimes.App.Services;
+using PrayerTimes.App.Views;
+
+namespace PrayerTimes.App;
+
+/// <summary>
+/// Tray-first application: there is no main window. On launch the app lives in the
+/// system tray; clicking the icon opens the panel, right-click opens the menu.
+/// First run shows the setup wizard (country -> language -> city) instead.
+/// </summary>
+public partial class App : Application
+{
+    private PanelWindow? _panel;
+    private SettingsWindow? _settingsWindow;
+    private SetupWizardWindow? _wizard;
+    private DispatcherQueueTimer? _catalogTimer;
+    private DispatcherQueueTimer? _updateTimer;
+    private readonly FocusOverlayManager _focus = new();
+    private bool _exiting;
+
+    public App()
+    {
+        InitializeComponent();
+        UnhandledException += (_, e) =>
+        {
+            // A tray app must not die on a UI hiccup; log-and-continue beats a crash
+            // that silently stops the adhan. (No telemetry — privacy promise.)
+            e.Handled = true;
+            try
+            {
+                var logPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    AppInfo.UserDataFolderName, "error.log");
+                Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
+                File.AppendAllText(logPath, $"{DateTimeOffset.Now:u} {e.Exception}\n\n");
+            }
+            catch { /* logging is best-effort */ }
+        };
+    }
+
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        var dispatcher = DispatcherQueue.GetForCurrentThread();
+        AppServices.Initialize(dispatcher);
+        var settings = AppServices.Settings.Current;
+
+        AppServices.OpenSettings = OpenSettings;
+        AppServices.OpenSetup = () => ShowWizard();
+        AppServices.QuitApp = ExitApp;
+        AppServices.ShowFocus = (prayer, minutes) =>
+            dispatcher.TryEnqueue(() => _focus.Show(prayer, minutes));
+        AppServices.TogglePanel = TogglePanel;
+        AppServices.RefreshWindows = RefreshWindows;
+
+        // Notifications + tray.
+        AppServices.Notifications.Register();
+        AppServices.Notifications.FallbackBalloon =
+            (title, body) => AppServices.Tray.ShowBalloon(title, body);
+        AppServices.Notifications.ActionInvoked += (_, action) =>
+            dispatcher.TryEnqueue(() =>
+            {
+                switch (action)
+                {
+                    case "stop": AppServices.Audio.Stop(); break;
+                    case "settings": OpenSettings(null); break;
+                    default: ShowPanel(); break;
+                }
+            });
+
+        AppServices.Tray.MenuProvider = BuildTrayMenu;
+        AppServices.Tray.LeftClicked += (_, _) => dispatcher.TryEnqueue(TogglePanel);
+        AppServices.Tray.DoubleClicked += (_, _) => dispatcher.TryEnqueue(() => OpenSettings(null));
+        AppServices.Tray.MenuCommand += (_, command) =>
+            dispatcher.TryEnqueue(() => OnTrayCommand(command));
+        AppServices.Tray.Initialize();
+
+        // Scheduler drives alerts + tray refresh.
+        AppServices.Scheduler.Tick += (_, _) => RefreshTray();
+        AppServices.Scheduler.Start();
+        RefreshTray();
+
+        // Keep auto-start registration in sync with the setting.
+        if (AutoStartService.IsEnabled() != settings.AutoStart)
+            AutoStartService.SetEnabled(settings.AutoStart);
+
+        // Sound/language catalog: refresh now, then daily (docs/catalog.md).
+        _ = AppServices.Catalog.RefreshAsync();
+        _catalogTimer = dispatcher.CreateTimer();
+        _catalogTimer.Interval = TimeSpan.FromHours(24);
+        _catalogTimer.Tick += (_, _) => _ = AppServices.Catalog.RefreshAsync();
+        _catalogTimer.Start();
+
+        // Velopack update: check on start, then every 6 hours; download in background.
+        AppServices.Updates.UpdateReadyToInstall += (_, _) =>
+            dispatcher.TryEnqueue(() =>
+            {
+                var version = AppServices.Updates.PendingVersion;
+                AppServices.Tray.ShowBalloon(
+                    AppServices.Loc.Get("update.ready.title"),
+                    AppServices.Loc.Format("update.ready.body", version ?? ""));
+                RefreshTray();
+            });
+        if (settings.AutoCheckForUpdates)
+            _ = AppServices.Updates.CheckAndDownloadAsync(manual: false);
+        _updateTimer = dispatcher.CreateTimer();
+        _updateTimer.Interval = TimeSpan.FromHours(6);
+        _updateTimer.Tick += (_, _) =>
+        {
+            if (AppServices.Settings.Current.AutoCheckForUpdates)
+                _ = AppServices.Updates.CheckAndDownloadAsync(manual: false);
+        };
+        _updateTimer.Start();
+
+        // A second launch (desktop shortcut etc.) pops the panel of this instance.
+        SingleInstance.ListenForShowRequests(() => dispatcher.TryEnqueue(ShowPanel));
+
+        if (!settings.SetupCompleted)
+            ShowWizard();
+        // Otherwise: tray only, no window — exactly like the macOS menu-bar app.
+    }
+
+    // ------------------------------------------------------------------ tray
+
+    private void RefreshTray()
+    {
+        try
+        {
+            var settings = AppServices.Settings.Current;
+            var loc = AppServices.Loc;
+            var (nextPrayer, nextAt, _) = AppServices.Schedule.NextPrayer();
+
+            // Countdown mode (parity): next prayer, or current waqt remaining
+            // (falls back to next-prayer between Sunrise and Dhuhr).
+            var prayer = nextPrayer;
+            var at = nextAt;
+            var waqtMode = false;
+            if (settings.CountdownMode == CountdownMode.CurrentWaqt &&
+                AppServices.Schedule.CurrentWaqt() is { } waqt)
+            {
+                prayer = waqt.Prayer;
+                at = waqt.EndsAt;
+                waqtMode = true;
+            }
+
+            var remaining = at - DateTimeOffset.Now;
+            var name = loc.PrayerName(prayer);
+            var time = TimeFormat.Format(nextAt, settings.Use24HourTime, loc.Culture);
+            var units = TimeFormat.UnitsCountdown(remaining);
+            // Exact macOS label wording: "Asr in 4h 21m" / "Asr 40m left".
+            var countdownLabel = waqtMode
+                ? loc.Format("tray.waqtLeft", name, units)
+                : loc.Format("tray.nameIn", name, units);
+            var minutes = TimeFormat.IconCountdown(remaining);
+            var hour = nextAt.ToString(settings.Use24HourTime ? "HH" : "h");
+
+            var (iconText, tooltip) = settings.LabelStyle switch
+            {
+                TrayLabelStyle.IconOnly => ((string?)null, countdownLabel),
+                TrayLabelStyle.CountdownOnly => (minutes,
+                    waqtMode ? loc.Format("tray.left", units) : loc.Format("tray.in", units)),
+                TrayLabelStyle.IconAndCountdown => (minutes, countdownLabel),
+                TrayLabelStyle.NameAndCountdown => (minutes, countdownLabel),
+                TrayLabelStyle.NameAndClock => (hour, $"{name} {time}"),
+                TrayLabelStyle.IconNameAndClock => (hour, $"{name} {time}"),
+                _ => (minutes, countdownLabel), // IconNameAndCountdown (default)
+            };
+
+            if (AppServices.Updates.HasPendingUpdate)
+                tooltip += "\n" + loc.Get("update.ready.title");
+
+            AppServices.Tray.Update(iconText, tooltip);
+        }
+        catch
+        {
+            // Calculation edge case: keep the previous icon rather than crashing.
+        }
+    }
+
+    private static string Initial(string name) =>
+        string.IsNullOrEmpty(name) ? "•" : name[..1].ToUpperInvariant();
+
+    private IReadOnlyList<(TrayMenuCommand, string, bool, bool)> BuildTrayMenu()
+    {
+        var loc = AppServices.Loc;
+        var items = new List<(TrayMenuCommand, string, bool, bool)>
+        {
+            (TrayMenuCommand.OpenPanel, loc.Get("menu.openPanel"), true, false),
+            (TrayMenuCommand.OpenSettings, loc.Get("menu.settings"), true, false),
+        };
+        if (AppServices.Audio.IsPlaying)
+            items.Add((TrayMenuCommand.StopAdhan, loc.Get("menu.stopAdhan"), true, true));
+        if (AppServices.Updates.HasPendingUpdate)
+            items.Add((TrayMenuCommand.RestartToUpdate,
+                loc.Format("menu.restartToUpdate", AppServices.Updates.PendingVersion ?? ""), true, true));
+        else
+            items.Add((TrayMenuCommand.CheckForUpdates, loc.Get("menu.checkUpdates"), true, true));
+        items.Add((TrayMenuCommand.Exit, loc.Get("menu.exit"), true, true));
+        return items;
+    }
+
+    private void OnTrayCommand(TrayMenuCommand command)
+    {
+        switch (command)
+        {
+            case TrayMenuCommand.OpenPanel: ShowPanel(); break;
+            case TrayMenuCommand.OpenSettings: OpenSettings(null); break;
+            case TrayMenuCommand.StopAdhan: AppServices.Audio.Stop(); break;
+            case TrayMenuCommand.CheckForUpdates:
+                _ = CheckForUpdatesFromTrayAsync();
+                break;
+            case TrayMenuCommand.RestartToUpdate:
+                AppServices.Updates.RestartToUpdate();
+                break;
+            case TrayMenuCommand.Exit:
+                ExitApp();
+                break;
+        }
+    }
+
+    private async Task CheckForUpdatesFromTrayAsync()
+    {
+        var loc = AppServices.Loc;
+        var status = await AppServices.Updates.CheckAndDownloadAsync(manual: true);
+        var message = status switch
+        {
+            "upToDate" => loc.Get("update.upToDate"),
+            "downloaded" => loc.Format("update.ready.body", AppServices.Updates.PendingVersion ?? ""),
+            "notInstalled" => loc.Get("update.notInstalled"),
+            "busy" => loc.Get("update.checking"),
+            _ => loc.Get("update.failed"),
+        };
+        AppServices.Tray.ShowBalloon(AppInfo.AppName, message);
+    }
+
+    // ------------------------------------------------------------------ windows
+
+    private void TogglePanel()
+    {
+        if (_panel is { Visible: true })
+            _panel.HidePanel();
+        else
+            ShowPanel();
+    }
+
+    private void ShowPanel()
+    {
+        if (!AppServices.Settings.Current.SetupCompleted)
+        {
+            ShowWizard();
+            return;
+        }
+        _panel ??= new PanelWindow();
+        ApplyThemeAndLanguage(_panel);
+        _panel.ShowPanel();
+    }
+
+    private void OpenSettings(string? page)
+    {
+        if (_settingsWindow is null)
+        {
+            _settingsWindow = new SettingsWindow();
+            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        }
+        ApplyThemeAndLanguage(_settingsWindow);
+        _settingsWindow.Activate();
+        if (page is not null) _settingsWindow.NavigateTo(page);
+    }
+
+    private void ShowWizard()
+    {
+        if (_wizard is not null)
+        {
+            _wizard.Activate();
+            return;
+        }
+        _wizard = new SetupWizardWindow();
+        _wizard.Completed += (_, _) =>
+        {
+            _wizard = null;
+            RefreshTray();
+            ShowPanel();
+        };
+        _wizard.Closed += (_, _) => _wizard = null;
+        ApplyThemeAndLanguage(_wizard);
+        _wizard.Activate();
+    }
+
+    private void RefreshWindows()
+    {
+        if (_panel is not null) ApplyThemeAndLanguage(_panel);
+        if (_settingsWindow is not null) ApplyThemeAndLanguage(_settingsWindow);
+        if (_wizard is not null) ApplyThemeAndLanguage(_wizard);
+        RefreshTray();
+    }
+
+    private static void ApplyThemeAndLanguage(Window window)
+    {
+        if (window.Content is FrameworkElement root)
+        {
+            root.RequestedTheme = AppServices.Settings.Current.Theme switch
+            {
+                AppTheme.Light => ElementTheme.Light,
+                AppTheme.Dark => ElementTheme.Dark,
+                _ => ElementTheme.Default,
+            };
+            AppServices.Loc.Apply(root);
+        }
+    }
+
+    private void ExitApp()
+    {
+        if (_exiting) return;
+        _exiting = true;
+        AppServices.Audio.Stop();
+        _focus.Dispose();
+        AppServices.Scheduler.Stop();
+        // "Later" updates apply now that we are exiting (Velopack).
+        AppServices.Updates.ApplyOnExit();
+        AppServices.Tray.Dispose();
+        AppServices.Notifications.Unregister();
+        Exit();
+    }
+}
