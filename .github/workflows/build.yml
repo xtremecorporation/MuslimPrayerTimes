@@ -52,6 +52,9 @@ jobs:
           if (-not $testProject) { throw "No test project found under tests/" }
           dotnet test $testProject.FullName -c Release
 
+      # WinUI PRI generation needs Visual Studio's AppxPackage MSBuild tasks.
+      - uses: microsoft/setup-msbuild@v2
+
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup -y --no-progress

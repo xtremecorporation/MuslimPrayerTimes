@@ -33,10 +33,23 @@ $IconPath   = Join-Path $RepoRoot "src\App\Assets\AppIcon.ico"
 
 Write-Host "== Publish ($Configuration, $Runtime, self-contained) ==" -ForegroundColor Cyan
 if (Test-Path $PublishDir) { Remove-Item $PublishDir -Recurse -Force }
-dotnet publish $AppProject -c $Configuration -r $Runtime --self-contained true `
-    -p:Version=$Version -p:InformationalVersion=$Version `
-    -o $PublishDir
-if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
+# WinUI PRI generation needs the AppxPackage MSBuild tasks that ship with
+# Visual Studio, not with the standalone .NET SDK, so prefer VS MSBuild
+# when it is available (CI adds it via microsoft/setup-msbuild).
+if (Get-Command msbuild.exe -ErrorAction SilentlyContinue) {
+    msbuild $AppProject /restore /t:Publish /nologo /v:minimal `
+        /p:Configuration=$Configuration `
+        /p:RuntimeIdentifier=$Runtime `
+        /p:SelfContained=true `
+        /p:Version=$Version /p:InformationalVersion=$Version `
+        /p:PublishDir="$PublishDir\"
+    if ($LASTEXITCODE -ne 0) { throw "msbuild publish failed" }
+} else {
+    dotnet publish $AppProject -c $Configuration -r $Runtime --self-contained true `
+        -p:Version=$Version -p:InformationalVersion=$Version `
+        -o $PublishDir
+    if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
+}
 
 # Velopack CLI (vpk) — install once per machine/CI runner.
 if (-not (Get-Command vpk -ErrorAction SilentlyContinue)) {
