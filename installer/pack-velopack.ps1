@@ -42,23 +42,31 @@ if (Get-Command msbuild.exe -ErrorAction SilentlyContinue) {
         /p:RuntimeIdentifier=$Runtime `
         /p:SelfContained=true `
         /p:Version=$Version /p:InformationalVersion=$Version `
+        /p:AssemblyVersion=$Version.0 /p:FileVersion=$Version.0 `
         /p:PublishDir="$PublishDir\"
     if ($LASTEXITCODE -ne 0) { throw "msbuild publish failed" }
 } else {
     dotnet publish $AppProject -c $Configuration -r $Runtime --self-contained true `
         -p:Version=$Version -p:InformationalVersion=$Version `
+        -p:AssemblyVersion=$Version.0 -p:FileVersion=$Version.0 `
         -o $PublishDir
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 }
 
 # Velopack CLI (vpk) — install once per machine/CI runner.
+# vpk version must match the Velopack library version in the app csproj,
+# otherwise the update feed format can drift from what the client reads.
+$VpkVersion = "0.0.1298"
 if (-not (Get-Command vpk -ErrorAction SilentlyContinue)) {
-    Write-Host "Installing Velopack CLI (vpk)..." -ForegroundColor Cyan
-    dotnet tool install -g vpk
+    Write-Host "Installing Velopack CLI (vpk $VpkVersion)..." -ForegroundColor Cyan
+    dotnet tool install -g vpk --version $VpkVersion
+    if ($LASTEXITCODE -ne 0) { throw "vpk install failed" }
     $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
 }
+Write-Host "vpk version: $(vpk --version)"
 
 Write-Host "== Velopack pack $Version ==" -ForegroundColor Cyan
+if (Test-Path $ReleasesDir) { Remove-Item $ReleasesDir -Recurse -Force }
 New-Item -ItemType Directory -Force $ReleasesDir | Out-Null
 $vpkArgs = @(
     "pack",
@@ -81,13 +89,16 @@ if ($LASTEXITCODE -ne 0) { throw "vpk pack failed" }
 
 # The Inno script embeds this bootstrapper as payload\MuslimPrayerTimes-Setup.exe
 New-Item -ItemType Directory -Force $PayloadDir | Out-Null
-$velopackSetup = Get-ChildItem $ReleasesDir -Filter "*Setup.exe" | Select-Object -First 1
+$velopackSetup = Get-Item (Join-Path $ReleasesDir "$PackId-Setup.exe") -ErrorAction SilentlyContinue
+if (-not $velopackSetup) {
+    $velopackSetup = Get-ChildItem $ReleasesDir -Filter "*Setup.exe" | Select-Object -First 1
+}
 if (-not $velopackSetup) { throw "Velopack Setup.exe not found in $ReleasesDir" }
 Copy-Item $velopackSetup.FullName (Join-Path $PayloadDir "MuslimPrayerTimes-Setup.exe") -Force
 Write-Host "Velopack payload: $($velopackSetup.Name)" -ForegroundColor Green
 
 if (-not $SkipInno) {
-    $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+    $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $iscc) {
         foreach ($candidate in @(
             "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
@@ -100,8 +111,22 @@ if (-not $SkipInno) {
         & $iscc "/DAppVersion=$Version" (Join-Path $PSScriptRoot "PrayerTimes.iss")
         if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
     } else {
-        Write-Warning "ISCC.exe not found — Inno installer not compiled. Install Inno Setup 6 and re-run, or compile installer\PrayerTimes.iss manually."
+        throw "ISCC.exe not found — Inno Setup 6.6+ is required (use -SkipInno to pack without the installer)."
     }
+}
+
+# Verify every expected output exists; a green build must mean a complete
+# installer + update feed, not just whichever files happened to appear.
+$expected = @(
+    (Join-Path $ReleasesDir "releases.win.json"),
+    (Join-Path $ReleasesDir "$PackId-$Version-full.nupkg")
+)
+if (-not $SkipInno) {
+    $expected += Join-Path $PSScriptRoot "output\MuslimPrayerTimes-$Version-Setup.exe"
+}
+foreach ($file in $expected) {
+    if (-not (Test-Path $file)) { throw "Expected output missing: $file" }
+    Write-Host "OK: $file"
 }
 
 Write-Host ""

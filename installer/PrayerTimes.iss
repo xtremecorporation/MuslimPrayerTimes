@@ -40,7 +40,6 @@ DisableProgramGroupPage=yes
 LicenseFile=license.txt
 ; Per-user install (Velopack layout): no admin prompt, auto-update without UAC.
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
@@ -71,6 +70,13 @@ Name: "autostart"; Description: "Start automatically when Windows starts"; Group
 ; it lays down current\ + Update.exe and registers Velopack's own metadata.
 Source: "{#VelopackSetup}"; DestDir: "{tmp}"; Flags: deleteafterinstall ignoreversion
 
+[Registry]
+; Optional auto-start (same Run key the app itself manages).
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; \
+  ValueType: string; ValueName: "PrayerTimes"; \
+  ValueData: """{app}\current\{#AppExeName}"" --tray"; \
+  Flags: uninsdeletevalue; Tasks: autostart
+
 [Icons]
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\current\{#AppExeName}"; \
   IconFilename: "{app}\current\{#AppExeName}"; Tasks: desktopicon
@@ -83,10 +89,6 @@ Name: "{autoprograms}\Uninstall {#AppName}"; Filename: "{uninstallexe}"; Tasks: 
 Filename: "{tmp}\MuslimPrayerTimes-Setup.exe"; \
   Parameters: "--silent --installto ""{app}"""; \
   StatusMsg: "Installing {#AppName}..."; Flags: runhidden waituntilterminated
-; 2) Optional auto-start registration (same Run key the app itself manages).
-Filename: "{sys}\reg.exe"; \
-  Parameters: "add ""HKCU\Software\Microsoft\Windows\CurrentVersion\Run"" /v PrayerTimes /t REG_SZ /d ""\""{app}\current\{#AppExeName}\"" --tray"" /f"; \
-  Flags: runhidden waituntilterminated; Tasks: autostart
 ; 3) Finish page: launch the app (tray + first-run setup wizard).
 Filename: "{app}\current\{#AppExeName}"; \
   Description: "Launch {#AppName}"; Flags: nowait postinstall skipifsilent unchecked
@@ -95,7 +97,7 @@ Filename: "{app}\current\{#AppExeName}"; \
 ; Velopack removes its layout + its own uninstall entry; Inno then cleans up
 ; shortcuts/registry below. Settings removal is asked in code (tick option).
 Filename: "{app}\Update.exe"; Parameters: "--uninstall -s"; \
-  Flags: runhidden waituntilterminated; RunOnceId: "VelopackUninstall"
+  Flags: runhidden waituntilterminated skipifdoesntexist; RunOnceId: "VelopackUninstall"
 Filename: "{sys}\reg.exe"; \
   Parameters: "delete ""HKCU\Software\Microsoft\Windows\CurrentVersion\Run"" /v PrayerTimes /f"; \
   Flags: runhidden waituntilterminated; RunOnceId: "RemoveAutoStart"
@@ -118,16 +120,18 @@ var
   UninstallButton, CancelButton: TNewButton;
 begin
   Result := True;
-  Form := CreateCustomForm(ScaleX(420), ScaleY(190), True, True);
+  if UninstallSilent then
+    Exit;
+  Form := CreateCustomForm(420, 190, True, True);
   try
     Form.Caption := 'Uninstall {#AppName}';
-    Form.Center;
 
     InfoLabel := TNewStaticText.Create(Form);
     InfoLabel.Parent := Form;
     InfoLabel.Left := ScaleX(20);
     InfoLabel.Top := ScaleY(18);
     InfoLabel.Width := ScaleX(380);
+    InfoLabel.Height := ScaleY(56);
     InfoLabel.WordWrap := True;
     InfoLabel.Caption :=
       'This will remove {#AppName} from your computer.' + #13#10 + #13#10 +
@@ -150,6 +154,8 @@ begin
     UninstallButton.Left := ScaleX(220);
     UninstallButton.Top := ScaleY(140);
     UninstallButton.Width := ScaleX(90);
+    UninstallButton.Height := ScaleY(28);
+    UninstallButton.Default := True;
 
     CancelButton := TNewButton.Create(Form);
     CancelButton.Parent := Form;
@@ -158,6 +164,8 @@ begin
     CancelButton.Left := ScaleX(318);
     CancelButton.Top := ScaleY(140);
     CancelButton.Width := ScaleX(82);
+    CancelButton.Height := ScaleY(28);
+    CancelButton.Cancel := True;
 
     Result := (Form.ShowModal = mrOk);
     if Result and RemoveSettingsCheckBox.Checked then

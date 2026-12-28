@@ -7,3 +7,6 @@ artifacts/
 installer/output/
 *.nupkg
 releases/
+
+installer/payload/*.exe
+publish.log

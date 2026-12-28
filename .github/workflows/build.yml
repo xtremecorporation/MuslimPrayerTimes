@@ -35,12 +35,14 @@ jobs:
         shell: pwsh
         run: |
           if ($env:GITHUB_REF -like "refs/tags/v*") {
-            $version = $env:GITHUB_REF_NAME.TrimStart("v")
+            $packVersion = $env:GITHUB_REF_NAME.Substring(1)
+            if ($packVersion -notmatch "^\d+\.\d+\.\d+$") {
+              throw "Tag must be v<major>.<minor>.<patch>, got: $env:GITHUB_REF_NAME"
+            }
           } else {
-            $version = "1.0.0-ci.$env:GITHUB_RUN_NUMBER"
+            # CI builds get a distinct numeric version per run.
+            $packVersion = "1.0.$env:GITHUB_RUN_NUMBER"
           }
-          # Velopack wants a clean SemVer; CI builds use 1.0.0 with run number in name only.
-          $packVersion = if ($version -match "^\d+\.\d+\.\d+$") { $version } else { "1.0.0" }
           "version=$packVersion" >> $env:GITHUB_OUTPUT
           Write-Host "Pack version: $packVersion"
 
@@ -57,7 +59,13 @@ jobs:
 
       - name: Install Inno Setup
         shell: pwsh
-        run: choco install innosetup -y --no-progress
+        run: |
+          # The .iss uses the Inno 6.6+ CreateCustomForm signature; upgrade
+          # (not just install) so a preinstalled older compiler cannot win.
+          choco upgrade innosetup -y --no-progress
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found after install" }
+          Write-Host "ISCC version: $((Get-Item $iscc).VersionInfo.FileVersion)"
 
       - name: Publish + Velopack pack + Inno installer
         shell: pwsh
@@ -66,15 +74,18 @@ jobs:
           # from the run summary without downloading the full log.
           Write-Host "::add-matcher::.github/csc-matcher.json"
           try {
-            .\installer\pack-velopack.ps1 -Version ${{ steps.version.outputs.version }} *>&1 |
+            pwsh -File .\installer\pack-velopack.ps1 -Version ${{ steps.version.outputs.version }} *>&1 |
               Tee-Object publish.log
             if ($LASTEXITCODE -ne 0) { throw "pack-velopack.ps1 failed" }
           } catch {
             if (Test-Path publish.log) {
-              Select-String -Path publish.log -Pattern "error|failed|exception" |
+              Select-String -Path publish.log -Pattern "error|failed|exception" -Context 0,1 |
                 Select-Object -First 40 |
                 ForEach-Object {
                   $line = $_.Line.Trim()
+                  if ($_.Context.PostContext) {
+                    $line = "$line $($_.Context.PostContext[0].Trim())"
+                  }
                   if ($line.Length -gt 400) { $line = $line.Substring(0, 400) }
                   Write-Host "::error::$line"
                 }
@@ -94,6 +105,7 @@ jobs:
             artifacts/Releases/releases.win.json
             artifacts/Releases/*.nupkg
           if-no-files-found: error
+          overwrite: true
 
   release:
     # Only on version tags; creates the GitHub Release the Velopack feed reads.
@@ -116,7 +128,15 @@ jobs:
         run: |
           $files = Get-ChildItem release-assets -Recurse -File |
             ForEach-Object { $_.FullName }
-          gh release create $env:GITHUB_REF_NAME @files `
-            --repo $env:GITHUB_REPOSITORY `
-            --title "Muslim Prayer Times $env:GITHUB_REF_NAME" `
-            --generate-notes
+          if (-not $files) { throw "No release assets downloaded" }
+          gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:GITHUB_REF_NAME @files `
+              --repo $env:GITHUB_REPOSITORY --clobber
+          } else {
+            gh release create $env:GITHUB_REF_NAME @files `
+              --repo $env:GITHUB_REPOSITORY --verify-tag `
+              --title "Muslim Prayer Times $env:GITHUB_REF_NAME" `
+              --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Release publish failed" }
