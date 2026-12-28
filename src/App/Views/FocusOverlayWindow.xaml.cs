@@ -101,7 +101,7 @@ public sealed partial class FocusOverlayWindow : Window
         Root.Opacity = 1.0;
 
         // (scrim alpha, acrylic tint opacity, acrylic luminosity opacity)
-        var (scrimAlpha, tintOpacity, luminosityOpacity) = blur switch
+        var (scrimAlpha, _, _) = blur switch
         {
             FocusBlur.Low => (0.42, 0.30, 0.20),
             FocusBlur.High => (0.82, 0.72, 0.55),
@@ -111,17 +111,13 @@ public sealed partial class FocusOverlayWindow : Window
 
         try
         {
+            // DesktopAcrylicBackdrop has no tint properties in Windows App SDK;
+            // the four intensity steps come from the scrim alpha over the
+            // blurred desktop (tint/luminosity values above document the
+            // intended strength per step).
             SystemBackdrop = blur == FocusBlur.Opaque
                 ? null
-                : new DesktopAcrylicBackdrop
-                {
-                    TintColor = Color.FromArgb(255, 0x0A, 0x2E, 0x2A),
-                    TintOpacity = tintOpacity,
-                    LuminosityOpacity = luminosityOpacity,
-                    // Used when acrylic cannot render: a solid deep green,
-                    // so text contrast never depends on the desktop behind.
-                    FallbackColor = Color.FromArgb(255, 0x0A, 0x2E, 0x2A),
-                };
+                : new DesktopAcrylicBackdrop();
         }
         catch
         {
