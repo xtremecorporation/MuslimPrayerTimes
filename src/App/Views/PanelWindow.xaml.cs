@@ -23,7 +23,7 @@ public sealed partial class PanelWindow : Window
     private DateOnly _renderedDate;
     private PrayerName? _renderedNext;
 
-    public bool Visible { get; private set; }
+    public new bool Visible { get; private set; }
 
     public PanelWindow()
     {

@@ -1,0 +1,1 @@
+{"problemMatcher":[{"owner":"csc","pattern":[{"code":5,"column":3,"file":1,"line":2,"message":6,"regexp":"^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(error|warning)\\s+(\\w+)\\s*:\\s*(.*)$","severity":4}]}]}

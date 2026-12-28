@@ -4,45 +4,45 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:helpers="using:PrayerTimes.App.Helpers">
 
-    <Window.Resources>
-        <helpers:FlagImageConverter x:Key="FlagConverter" />
-        <DataTemplate x:Key="CountryTemplate">
-            <Grid Padding="4,6" ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="40" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Width="38" Height="27" CornerRadius="3"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1">
-                    <Image Source="{Binding FlagPath, Converter={StaticResource FlagConverter}}"
-                           Stretch="UniformToFill" />
-                </Border>
-                <TextBlock Grid.Column="1" Text="{Binding Name}"
-                           VerticalAlignment="Center" FontSize="15" />
-                <TextBlock Grid.Column="2" Text="{Binding Code}" Opacity="0.55"
-                           VerticalAlignment="Center" />
-            </Grid>
-        </DataTemplate>
-        <DataTemplate x:Key="CityTemplate">
-            <Grid Padding="4,6" ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="{Binding Name}" FontSize="15" />
-                    <TextBlock Text="{Binding DistrictLabel}" FontSize="11" Opacity="0.6" />
-                </StackPanel>
-                <TextBlock Grid.Column="1" Opacity="0.55" VerticalAlignment="Center">
-                    <Run Text="{Binding Lat}" /><Run Text=", " /><Run Text="{Binding Lon}" />
-                </TextBlock>
-            </Grid>
-        </DataTemplate>
-    </Window.Resources>
 
     <Grid x:Name="Root">
+        <Grid.Resources>
+            <helpers:FlagImageConverter x:Key="FlagConverter" />
+            <DataTemplate x:Key="CountryTemplate">
+                <Grid Padding="4,6" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="38" Height="27" CornerRadius="3"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <Image Source="{Binding FlagPath, Converter={StaticResource FlagConverter}}"
+                               Stretch="UniformToFill" />
+                    </Border>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}"
+                               VerticalAlignment="Center" FontSize="15" />
+                    <TextBlock Grid.Column="2" Text="{Binding Code}" Opacity="0.55"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </DataTemplate>
+            <DataTemplate x:Key="CityTemplate">
+                <Grid Padding="4,6" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding Name}" FontSize="15" />
+                        <TextBlock Text="{Binding DistrictLabel}" FontSize="11" Opacity="0.6" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Opacity="0.55" VerticalAlignment="Center">
+                        <Run Text="{Binding Lat}" /><Run Text=", " /><Run Text="{Binding Lon}" />
+                    </TextBlock>
+                </Grid>
+            </DataTemplate>
+        </Grid.Resources>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="230" />
             <ColumnDefinition Width="*" />

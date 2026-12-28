@@ -306,7 +306,7 @@ public sealed partial class SetupWizardWindow : Window
         }
 
         _languageOptions = ordered;
-        LanguageList.ItemsSource = ordered.Select(l =>
+        LanguageStep.ItemsSource = ordered.Select(l =>
             l.TranslationAvailable
                 ? $"{l.NativeName}  ({l.EnglishName})"
                 : $"{l.NativeName}  ({l.EnglishName})  —  {loc.Get("general.language.englishForNow")}")
@@ -316,15 +316,15 @@ public sealed partial class SetupWizardWindow : Window
         // otherwise English — the user can always change it.
         var preferred = ordered.Skip(1).FirstOrDefault(l => l.TranslationAvailable) ?? english;
         _loading = true;
-        LanguageList.SelectedIndex = preferred is null ? 0 : ordered.IndexOf(preferred);
+        LanguageStep.SelectedIndex = preferred is null ? 0 : ordered.IndexOf(preferred);
         _language = preferred;
         _loading = false;
     }
 
     private async void LanguageList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_loading || LanguageList.SelectedIndex < 0) return;
-        _language = _languageOptions[LanguageList.SelectedIndex];
+        if (_loading || LanguageStep.SelectedIndex < 0) return;
+        _language = _languageOptions[LanguageStep.SelectedIndex];
 
         // Switch the whole app (and this wizard) to the chosen language immediately.
         if (!_language.TranslationAvailable)

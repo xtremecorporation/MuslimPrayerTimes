@@ -59,7 +59,28 @@ jobs:
       - name: Publish + Velopack pack + Inno installer
         shell: pwsh
         run: |
-          .\installer\pack-velopack.ps1 -Version ${{ steps.version.outputs.version }}
+          # Surface compiler errors as annotations so a failure is readable
+          # from the run summary without downloading the full log.
+          Write-Host "::add-matcher::.github/csc-matcher.json"
+          try {
+            .\installer\pack-velopack.ps1 -Version ${{ steps.version.outputs.version }} *>&1 |
+              Tee-Object publish.log
+            if ($LASTEXITCODE -ne 0) { throw "pack-velopack.ps1 failed" }
+          } catch {
+            if (Test-Path publish.log) {
+              Select-String -Path publish.log -Pattern "error|failed|exception" |
+                Select-Object -First 40 |
+                ForEach-Object {
+                  $line = $_.Line.Trim()
+                  if ($line.Length -gt 400) { $line = $line.Substring(0, 400) }
+                  Write-Host "::error::$line"
+                }
+            }
+            Write-Host "::error::Publish step failed: $_"
+            exit 1
+          } finally {
+            Write-Host "::remove-matcher owner=csc::"
+          }
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
