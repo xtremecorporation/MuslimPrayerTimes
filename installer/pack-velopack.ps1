@@ -53,6 +53,27 @@ if (Get-Command msbuild.exe -ErrorAction SilentlyContinue) {
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 }
 
+# Verify the publish output is truly self-contained before packing: a missing
+# PRI / WinUI runtime file produces an installer whose app dies on launch with
+# no window (exactly the failure this guards against).
+$requiredPublishFiles = @(
+    "PrayerTimes.App.exe",
+    "PrayerTimes.App.pri",
+    "Microsoft.UI.Xaml.dll",
+    "Assets\AppIcon.ico",
+    "Assets\Languages\en.json",
+    "Data\countries.json",
+    "Data\cities.json",
+    "Sounds\catalog.json"
+)
+foreach ($file in $requiredPublishFiles) {
+    $path = Join-Path $PublishDir $file
+    if (-not (Test-Path $path)) { throw "Publish output missing required file: $file" }
+    Write-Host "OK publish: $file"
+}
+$publishSize = (Get-ChildItem $PublishDir -Recurse -File | Measure-Object Length -Sum).Sum
+Write-Host ("Publish dir: {0} files, {1:N0} MB" -f (Get-ChildItem $PublishDir -Recurse -File).Count, ($publishSize / 1MB))
+
 # Velopack CLI (vpk) — install once per machine/CI runner.
 # vpk version must match the Velopack library version in the app csproj,
 # otherwise the update feed format can drift from what the client reads.

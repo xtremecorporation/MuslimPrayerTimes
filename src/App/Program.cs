@@ -1,5 +1,6 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using PrayerTimes.App.Services;
 using Velopack;
 
 namespace PrayerTimes.App;
@@ -8,30 +9,54 @@ namespace PrayerTimes.App;
 /// Custom entry point (DISABLE_XAML_GENERATED_MAIN is set in the csproj).
 /// Velopack MUST run first: when Windows launches the exe with Velopack's install/update/
 /// uninstall hooks, VelopackApp.Run() handles them and exits before any UI starts.
+/// Everything is wrapped so a startup crash lands in crash.log + a visible dialog
+/// instead of a spinner that silently vanishes.
 /// </summary>
 public static class Program
 {
     [STAThread]
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
-        VelopackApp.Build()
-            .OnFirstRun(_ => { /* first-run flag is handled via settings (SetupCompleted) */ })
-            .Run();
+        CrashLog.InstallGlobalHandlers();
+        CrashLog.SmokeTest = args.Any(a =>
+            string.Equals(a, "--smoke-test", StringComparison.OrdinalIgnoreCase));
+        CrashLog.Milestone(
+            $"Main start (version {AppInfo.Version}, smoke={CrashLog.SmokeTest}, " +
+            $"base={AppContext.BaseDirectory})");
 
-        // Single instance: a second launch just asks the running copy to show its panel.
-        if (!SingleInstance.TryAcquire())
+        try
         {
-            SingleInstance.SignalExistingInstance();
-            return;
+            VelopackApp.Build()
+                .OnFirstRun(_ => { /* first-run flag is handled via settings (SetupCompleted) */ })
+                .Run();
+            CrashLog.Milestone("Velopack hooks done");
+
+            // Single instance: a second launch just asks the running copy to show its panel.
+            // (Skipped for the CI smoke test, which must run even if a copy is alive.)
+            if (!CrashLog.SmokeTest && !SingleInstance.TryAcquire())
+            {
+                CrashLog.Milestone("Another instance is running; signalled it and exiting");
+                SingleInstance.SignalExistingInstance();
+                return 0;
+            }
+
+            WinRT.ComWrappersSupport.InitializeComWrappers();
+            CrashLog.Milestone("Starting WinUI Application");
+            Application.Start(_ =>
+            {
+                var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
+                SynchronizationContext.SetSynchronizationContext(context);
+                var app = new App();
+            });
+            CrashLog.Milestone("Application exited normally");
+            return 0;
         }
-
-        WinRT.ComWrappersSupport.InitializeComWrappers();
-        Application.Start(_ =>
+        catch (Exception ex)
         {
-            var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
-            SynchronizationContext.SetSynchronizationContext(context);
-            var app = new App();
-        });
+            CrashLog.Log("Program.Main", ex);
+            CrashLog.ShowFatalDialog("Program.Main", ex);
+            return 1;
+        }
     }
 }
 
@@ -49,15 +74,35 @@ internal static class SingleInstance
 
     public static bool TryAcquire()
     {
-        _mutex = new Mutex(initiallyOwned: true, MutexName, out var createdNew);
-        if (!createdNew)
+        _mutex = new Mutex(initiallyOwned: false, MutexName, out var createdNew);
+        if (createdNew)
         {
-            _mutex.Dispose();
-            _mutex = null;
-            return false;
+            _mutex.WaitOne();
+            _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+            return true;
         }
-        _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
-        return true;
+
+        // The mutex already exists. If the previous owner crashed without releasing
+        // it, the mutex is abandoned and WaitOne grants ownership (throwing
+        // AbandonedMutexException) — that must count as "we are the instance",
+        // otherwise every launch after a crash would silently exit forever.
+        try
+        {
+            if (_mutex.WaitOne(0))
+            {
+                _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+                return true;
+            }
+        }
+        catch (AbandonedMutexException)
+        {
+            _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+            return true;
+        }
+
+        _mutex.Dispose();
+        _mutex = null;
+        return false;
     }
 
     public static void SignalExistingInstance()

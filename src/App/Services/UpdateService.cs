@@ -14,7 +14,7 @@ namespace PrayerTimes.App.Services;
 public sealed class UpdateService
 {
     private readonly SettingsService _settings;
-    private readonly UpdateManager _manager;
+    private readonly UpdateManager? _manager;
     private UpdateInfo? _pendingUpdate;
 
     public event EventHandler? UpdateReadyToInstall;
@@ -27,15 +27,25 @@ public sealed class UpdateService
     public bool HasPendingUpdate => _pendingUpdate is not null;
 
     /// <summary>False in a dev build (not installed through Velopack): checks are skipped.</summary>
-    public bool IsInstalled => _manager.IsInstalled;
+    public bool IsInstalled => _manager?.IsInstalled ?? false;
 
     public string CurrentVersion =>
-        _manager.CurrentVersion?.ToString() ?? AppInfo.Version;
+        _manager?.CurrentVersion?.ToString() ?? AppInfo.Version;
 
     public UpdateService(SettingsService settings)
     {
         _settings = settings;
-        _manager = new UpdateManager(new SimpleWebSource(AppInfo.UpdateFeedUrl));
+        try
+        {
+            _manager = new UpdateManager(new SimpleWebSource(AppInfo.UpdateFeedUrl));
+        }
+        catch (Exception ex)
+        {
+            // Not a Velopack-installed layout (dev run, moved folder): updates off,
+            // everything else keeps working.
+            CrashLog.Log("UpdateService.UpdateManager", ex);
+            _manager = null;
+        }
     }
 
     /// <summary>
@@ -46,7 +56,7 @@ public sealed class UpdateService
     public async Task<string> CheckAndDownloadAsync(bool manual)
     {
         if (IsChecking || IsDownloading) return "busy";
-        if (!_manager.IsInstalled) return "notInstalled";
+        if (_manager is null || !_manager.IsInstalled) return "notInstalled";
 
         IsChecking = true;
         StateChanged?.Invoke(this, EventArgs.Empty);
@@ -88,7 +98,7 @@ public sealed class UpdateService
     /// <summary>"Restart to update" from the tray menu / About panel.</summary>
     public void RestartToUpdate()
     {
-        if (_pendingUpdate is null) return;
+        if (_pendingUpdate is null || _manager is null) return;
         _manager.ApplyUpdatesAndRestart(_pendingUpdate);
     }
 
@@ -98,7 +108,7 @@ public sealed class UpdateService
     /// </summary>
     public void ApplyOnExit()
     {
-        if (_pendingUpdate is null) return;
+        if (_pendingUpdate is null || _manager is null) return;
         _manager.WaitExitThenApplyUpdates(_pendingUpdate, silent: true, restart: false);
     }
 }

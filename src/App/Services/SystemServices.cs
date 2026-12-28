@@ -15,8 +15,12 @@ public static class AutoStartService
 
     public static bool IsEnabled()
     {
-        using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath);
-        return key?.GetValue(AppInfo.AutoStartValueName) is string;
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath);
+            return key?.GetValue(AppInfo.AutoStartValueName) is string;
+        }
+        catch { return false; }
     }
 
     public static void SetEnabled(bool enabled)

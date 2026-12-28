@@ -55,7 +55,8 @@ public sealed class SchedulerService
     public void Start()
     {
         _lastTick = DateTimeOffset.Now;
-        CheckMissedPrayers(_settings.Current.LastSeenUtc);
+        try { CheckMissedPrayers(_settings.Current.LastSeenUtc); }
+        catch (Exception ex) { CrashLog.Log("Scheduler.CheckMissedPrayers", ex); }
         TouchLastSeen();
 
         _timer = _dispatcher.CreateTimer();
@@ -63,16 +64,24 @@ public sealed class SchedulerService
         _timer.Tick += (_, _) => OnTick();
         _timer.Start();
 
-        SystemEvents.PowerModeChanged += OnPowerModeChanged;
-        SystemEvents.TimeChanged += OnTimeChanged;
+        try
+        {
+            SystemEvents.PowerModeChanged += OnPowerModeChanged;
+            SystemEvents.TimeChanged += OnTimeChanged;
+        }
+        catch (Exception ex) { CrashLog.Log("Scheduler.SystemEvents", ex); }
         _settings.SettingsChanged += OnSettingsChanged;
     }
 
     public void Stop()
     {
         _timer?.Stop();
-        SystemEvents.PowerModeChanged -= OnPowerModeChanged;
-        SystemEvents.TimeChanged -= OnTimeChanged;
+        try
+        {
+            SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+            SystemEvents.TimeChanged -= OnTimeChanged;
+        }
+        catch { /* shutting down */ }
         _settings.SettingsChanged -= OnSettingsChanged;
         TouchLastSeen(save: true);
     }

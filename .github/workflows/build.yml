@@ -96,6 +96,48 @@ jobs:
             Write-Host "::remove-matcher owner=csc::"
           }
 
+      # Smoke test the REAL installed layout (Inno -> Velopack -> current\exe),
+      # exactly what a user double-clicks. The app must finish startup (services,
+      # tray, scheduler, setup wizard) and exit 0 by itself in --smoke-test mode.
+      - name: Smoke test installed app
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $setup = Get-ChildItem installer/output -Filter *.exe | Select-Object -First 1
+          if (-not $setup) { throw "Inno installer not found for smoke test" }
+          Write-Host "Silent-installing $($setup.Name)..."
+          $install = Start-Process $setup.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+          Write-Host "Installer exit code: $($install.ExitCode)"
+          $exe = Join-Path $env:LOCALAPPDATA "Muslim Prayer Times\current\PrayerTimes.App.exe"
+          if (-not (Test-Path $exe)) {
+            Get-ChildItem (Join-Path $env:LOCALAPPDATA "Muslim Prayer Times") -Recurse -ErrorAction SilentlyContinue |
+              Select-Object -First 30 FullName | ForEach-Object { Write-Host $_.FullName }
+            throw "Installed exe not found: $exe"
+          }
+          Write-Host "Launching installed exe --smoke-test..."
+          $app = Start-Process $exe -ArgumentList "--smoke-test" -PassThru
+          if (-not $app.WaitForExit(90000)) {
+            Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
+            throw "Smoke test timed out: app did not exit within 90s"
+          }
+          Write-Host "App exit code: $($app.ExitCode)"
+          $logDir = Join-Path $env:LOCALAPPDATA "MuslimPrayerTimes"
+          foreach ($log in @("startup.log","crash.log")) {
+            $path = Join-Path $logDir $log
+            if (Test-Path $path) {
+              Write-Host "----- $log -----"
+              Get-Content $path | Select-Object -Last 60 | ForEach-Object { Write-Host $_ }
+            } else {
+              Write-Host "----- $log (missing) -----"
+            }
+          }
+          $startup = Join-Path $logDir "startup.log"
+          $ok = (Test-Path $startup) -and (Select-String -Path $startup -Pattern "SMOKE OK" -Quiet)
+          if ($app.ExitCode -ne 0 -or -not $ok) {
+            throw "Smoke test FAILED (exit=$($app.ExitCode), smokeOk=$ok) — see logs above"
+          }
+          Write-Host "Smoke test passed"
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:

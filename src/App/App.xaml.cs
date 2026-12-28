@@ -24,29 +24,52 @@ public partial class App : Application
 
     public App()
     {
-        InitializeComponent();
+        // Handler FIRST: if InitializeComponent itself fails (missing PRI/resources
+        // in the installed layout), the crash must still land in crash.log.
         UnhandledException += (_, e) =>
         {
             // A tray app must not die on a UI hiccup; log-and-continue beats a crash
             // that silently stops the adhan. (No telemetry — privacy promise.)
             e.Handled = true;
-            try
-            {
-                var logPath = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    AppInfo.UserDataFolderName, "error.log");
-                Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
-                File.AppendAllText(logPath, $"{DateTimeOffset.Now:u} {e.Exception}\n\n");
-            }
-            catch { /* logging is best-effort */ }
+            CrashLog.Log("Application.UnhandledException", e.Exception);
         };
+        InitializeComponent();
+        CrashLog.Milestone("App InitializeComponent done");
+    }
+
+    /// <summary>Runs one startup phase; a failure is logged, never fatal to the rest.</summary>
+    private static void Phase(string name, Action action)
+    {
+        try
+        {
+            action();
+            CrashLog.Milestone($"OnLaunched phase ok: {name}");
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Log($"OnLaunched phase failed: {name}", ex);
+        }
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        CrashLog.Milestone("OnLaunched start");
         var dispatcher = DispatcherQueue.GetForCurrentThread();
-        AppServices.Initialize(dispatcher);
+
+        // Services are the one fatal phase: without settings/schedule there is no app.
+        try
+        {
+            AppServices.Initialize(dispatcher);
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Log("AppServices.Initialize", ex);
+            CrashLog.ShowFatalDialog("AppServices.Initialize", ex);
+            Exit();
+            return;
+        }
         var settings = AppServices.Settings.Current;
+        CrashLog.Milestone($"Services ready (setupCompleted={settings.SetupCompleted})");
 
         AppServices.OpenSettings = OpenSettings;
         AppServices.OpenSetup = () => ShowWizard();
@@ -56,71 +79,114 @@ public partial class App : Application
         AppServices.TogglePanel = TogglePanel;
         AppServices.RefreshWindows = RefreshWindows;
 
-        // Notifications + tray.
-        AppServices.Notifications.Register();
-        AppServices.Notifications.FallbackBalloon =
-            (title, body) => AppServices.Tray.ShowBalloon(title, body);
-        AppServices.Notifications.ActionInvoked += (_, action) =>
-            dispatcher.TryEnqueue(() =>
-            {
-                switch (action)
-                {
-                    case "stop": AppServices.Audio.Stop(); break;
-                    case "settings": OpenSettings(null); break;
-                    default: ShowPanel(); break;
-                }
-            });
-
-        AppServices.Tray.MenuProvider = BuildTrayMenu;
-        AppServices.Tray.LeftClicked += (_, _) => dispatcher.TryEnqueue(TogglePanel);
-        AppServices.Tray.DoubleClicked += (_, _) => dispatcher.TryEnqueue(() => OpenSettings(null));
-        AppServices.Tray.MenuCommand += (_, command) =>
-            dispatcher.TryEnqueue(() => OnTrayCommand(command));
-        AppServices.Tray.Initialize();
-
-        // Scheduler drives alerts + tray refresh.
-        AppServices.Scheduler.Tick += (_, _) => RefreshTray();
-        AppServices.Scheduler.Start();
-        RefreshTray();
-
-        // Keep auto-start registration in sync with the setting.
-        if (AutoStartService.IsEnabled() != settings.AutoStart)
-            AutoStartService.SetEnabled(settings.AutoStart);
-
-        // Sound/language catalog: refresh now, then daily (docs/catalog.md).
-        _ = AppServices.Catalog.RefreshAsync();
-        _catalogTimer = dispatcher.CreateTimer();
-        _catalogTimer.Interval = TimeSpan.FromHours(24);
-        _catalogTimer.Tick += (_, _) => _ = AppServices.Catalog.RefreshAsync();
-        _catalogTimer.Start();
-
-        // Velopack update: check on start, then every 6 hours; download in background.
-        AppServices.Updates.UpdateReadyToInstall += (_, _) =>
-            dispatcher.TryEnqueue(() =>
-            {
-                var version = AppServices.Updates.PendingVersion;
-                AppServices.Tray.ShowBalloon(
-                    AppServices.Loc.Get("update.ready.title"),
-                    AppServices.Loc.Format("update.ready.body", version ?? ""));
-                RefreshTray();
-            });
-        if (settings.AutoCheckForUpdates)
-            _ = AppServices.Updates.CheckAndDownloadAsync(manual: false);
-        _updateTimer = dispatcher.CreateTimer();
-        _updateTimer.Interval = TimeSpan.FromHours(6);
-        _updateTimer.Tick += (_, _) =>
+        // Every remaining phase is guarded: notifications/tray/scheduler/update
+        // trouble must never stop the setup wizard (or panel) from appearing.
+        Phase("notifications", () =>
         {
-            if (AppServices.Settings.Current.AutoCheckForUpdates)
+            AppServices.Notifications.Register();
+            AppServices.Notifications.FallbackBalloon =
+                (title, body) => AppServices.Tray.ShowBalloon(title, body);
+            AppServices.Notifications.ActionInvoked += (_, action) =>
+                dispatcher.TryEnqueue(() =>
+                {
+                    switch (action)
+                    {
+                        case "stop": AppServices.Audio.Stop(); break;
+                        case "settings": OpenSettings(null); break;
+                        default: ShowPanel(); break;
+                    }
+                });
+        });
+
+        Phase("tray", () =>
+        {
+            AppServices.Tray.MenuProvider = BuildTrayMenu;
+            AppServices.Tray.LeftClicked += (_, _) => dispatcher.TryEnqueue(TogglePanel);
+            AppServices.Tray.DoubleClicked += (_, _) => dispatcher.TryEnqueue(() => OpenSettings(null));
+            AppServices.Tray.MenuCommand += (_, command) =>
+                dispatcher.TryEnqueue(() => OnTrayCommand(command));
+            AppServices.Tray.Initialize();
+        });
+
+        Phase("scheduler", () =>
+        {
+            AppServices.Scheduler.Tick += (_, _) => RefreshTray();
+            AppServices.Scheduler.Start();
+            RefreshTray();
+        });
+
+        Phase("autostart", () =>
+        {
+            if (AutoStartService.IsEnabled() != settings.AutoStart)
+                AutoStartService.SetEnabled(settings.AutoStart);
+        });
+
+        Phase("catalog", () =>
+        {
+            _ = AppServices.Catalog.RefreshAsync();
+            _catalogTimer = dispatcher.CreateTimer();
+            _catalogTimer.Interval = TimeSpan.FromHours(24);
+            _catalogTimer.Tick += (_, _) => _ = AppServices.Catalog.RefreshAsync();
+            _catalogTimer.Start();
+        });
+
+        Phase("updates", () =>
+        {
+            AppServices.Updates.UpdateReadyToInstall += (_, _) =>
+                dispatcher.TryEnqueue(() =>
+                {
+                    var version = AppServices.Updates.PendingVersion;
+                    AppServices.Tray.ShowBalloon(
+                        AppServices.Loc.Get("update.ready.title"),
+                        AppServices.Loc.Format("update.ready.body", version ?? ""));
+                    RefreshTray();
+                });
+            if (settings.AutoCheckForUpdates)
                 _ = AppServices.Updates.CheckAndDownloadAsync(manual: false);
-        };
-        _updateTimer.Start();
+            _updateTimer = dispatcher.CreateTimer();
+            _updateTimer.Interval = TimeSpan.FromHours(6);
+            _updateTimer.Tick += (_, _) =>
+            {
+                if (AppServices.Settings.Current.AutoCheckForUpdates)
+                    _ = AppServices.Updates.CheckAndDownloadAsync(manual: false);
+            };
+            _updateTimer.Start();
+        });
 
         // A second launch (desktop shortcut etc.) pops the panel of this instance.
         SingleInstance.ListenForShowRequests(() => dispatcher.TryEnqueue(ShowPanel));
 
         if (!settings.SetupCompleted)
-            ShowWizard();
+        {
+            try
+            {
+                ShowWizard();
+                CrashLog.Milestone("Setup wizard shown");
+            }
+            catch (Exception ex)
+            {
+                CrashLog.Log("ShowWizard", ex);
+                CrashLog.ShowFatalDialog("ShowWizard", ex);
+            }
+        }
         // Otherwise: tray only, no window — exactly like the macOS menu-bar app.
+
+        CrashLog.Milestone("OnLaunched complete");
+
+        if (CrashLog.SmokeTest)
+        {
+            // CI smoke test: startup finished; stay alive a few seconds (tray,
+            // scheduler ticks, wizard render), then exit cleanly with code 0.
+            var timer = dispatcher.CreateTimer();
+            timer.Interval = TimeSpan.FromSeconds(5);
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                CrashLog.Milestone("SMOKE OK");
+                ExitApp();
+            };
+            timer.Start();
+        }
     }
 
     // ------------------------------------------------------------------ tray

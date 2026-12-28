@@ -10,7 +10,7 @@ namespace PrayerTimes.App.Services;
 /// </summary>
 public sealed class AudioService : IDisposable
 {
-    private readonly MediaPlayer _player = new();
+    private MediaPlayer? _player;
     private System.Threading.Timer? _fadeTimer;
     private double _targetVolume = 0.9;
 
@@ -20,10 +20,28 @@ public sealed class AudioService : IDisposable
     /// <summary>Raised when playback starts/stops/ends (UI shows/hides the Stop button).</summary>
     public event EventHandler? PlaybackStateChanged;
 
-    public AudioService()
+    /// <summary>Created lazily on first play: MediaPlayer construction failure
+    /// (missing media stack etc.) must never stop the app from starting.</summary>
+    private MediaPlayer? Player
     {
-        _player.MediaEnded += (_, _) => OnPlaybackFinished();
-        _player.MediaFailed += (_, _) => OnPlaybackFinished();
+        get
+        {
+            if (_player is null)
+            {
+                try
+                {
+                    _player = new MediaPlayer();
+                    _player.MediaEnded += (_, _) => OnPlaybackFinished();
+                    _player.MediaFailed += (_, _) => OnPlaybackFinished();
+                }
+                catch (Exception ex)
+                {
+                    CrashLog.Log("AudioService.MediaPlayer", ex);
+                    return null;
+                }
+            }
+            return _player;
+        }
     }
 
     /// <summary>
@@ -38,12 +56,13 @@ public sealed class AudioService : IDisposable
 
         try
         {
+            if (Player is not { } player) return false;
             _targetVolume = Math.Clamp(volume, 0.0, 1.0);
-            _player.Source = MediaSource.CreateFromUri(new Uri(filePath));
-            _player.Volume = fadeInSeconds > 0 ? 0.0 : _targetVolume;
+            player.Source = MediaSource.CreateFromUri(new Uri(filePath));
+            player.Volume = fadeInSeconds > 0 ? 0.0 : _targetVolume;
             NowPlayingLabel = label;
             IsPlaying = true;
-            _player.Play();
+            player.Play();
             if (fadeInSeconds > 0) StartFadeIn(fadeInSeconds);
             PlaybackStateChanged?.Invoke(this, EventArgs.Empty);
             return true;
@@ -60,6 +79,7 @@ public sealed class AudioService : IDisposable
     {
         _fadeTimer?.Dispose();
         _fadeTimer = null;
+        if (_player is null) return;
         if (!IsPlaying && _player.Source is null) return;
         try
         {
@@ -80,7 +100,7 @@ public sealed class AudioService : IDisposable
         {
             step++;
             var fraction = Math.Min(1.0, (double)step / steps);
-            try { _player.Volume = _targetVolume * fraction; } catch { /* stopped */ }
+            try { if (_player is not null) _player.Volume = _targetVolume * fraction; } catch { /* stopped */ }
             if (fraction >= 1.0)
             {
                 _fadeTimer?.Dispose();
@@ -101,6 +121,6 @@ public sealed class AudioService : IDisposable
     public void Dispose()
     {
         Stop();
-        _player.Dispose();
+        _player?.Dispose();
     }
 }
