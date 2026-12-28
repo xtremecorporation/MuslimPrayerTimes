@@ -76,6 +76,6 @@ public sealed partial class FocusPage : Page
         var (prayer, _, _) = AppServices.Schedule.NextPrayer();
         AppServices.ShowFocus?.Invoke(
             prayer == PrayerName.Sunrise ? PrayerName.Dhuhr : prayer,
-            durationMinutes: 10.0 / 60.0);
+            10.0 / 60.0);
     }
 }

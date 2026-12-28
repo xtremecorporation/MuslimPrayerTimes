@@ -43,7 +43,7 @@ public sealed partial class FocusOverlayWindow : Window
         }
         appWindow.IsShownInSwitchers = false;
 
-        var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.png");
+        var iconPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.png");
         if (File.Exists(iconPath))
             AppIconImage.Source = new BitmapImage(new Uri(iconPath));
 
