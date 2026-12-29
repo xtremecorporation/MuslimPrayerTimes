@@ -19,7 +19,7 @@
 
         <!-- Category + reciter + search (categories come from the GitHub catalog) -->
         <Grid Grid.Row="1" ColumnSpacing="12" Margin="0,0,0,12"
-              MaxWidth="900" HorizontalAlignment="Left">
+             >
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -36,14 +36,14 @@
 
         <!-- Track list (rows built in code-behind) -->
         <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="8" Margin="0"
-                MaxWidth="900" HorizontalAlignment="Left">
+               >
             <ListView x:Name="TrackList" SelectionMode="Single"
                       ItemClick="TrackList_ItemClick" IsItemClickEnabled="True" />
         </Border>
 
         <!-- Now playing bar -->
         <Border Grid.Row="3" Style="{StaticResource CardStyle}" Margin="0,12,0,0"
-                Padding="20,16" MaxWidth="900" HorizontalAlignment="Left">
+                Padding="20,16">
             <StackPanel Spacing="10">
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>

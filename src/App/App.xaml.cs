@@ -16,6 +16,7 @@ public partial class App : Application
 {
     private PanelWindow? _panel;
     private MainWindow? _mainWindow;
+    private DesktopWidgetWindow? _desktopWidget;
     private SetupWizardWindow? _wizard;
     private DispatcherQueueTimer? _catalogTimer;
     private DispatcherQueueTimer? _updateTimer;
@@ -72,6 +73,8 @@ public partial class App : Application
         CrashLog.Milestone($"Services ready (setupCompleted={settings.SetupCompleted})");
 
         AppServices.OpenMainWindow = OpenMainWindow;
+        AppServices.RefreshDesktopWidget = RefreshDesktopWidget;
+        RegisterGlobalHotkey(dispatcher);
         AppServices.OpenSettings = page => OpenMainWindow(page ?? "general");
         AppServices.OpenSetup = () => ShowWizard();
         AppServices.QuitApp = ExitApp;
@@ -186,6 +189,7 @@ public partial class App : Application
         // Otherwise: tray only, no window — exactly like the macOS menu-bar app.
 
         CrashLog.Milestone("OnLaunched complete");
+        RefreshDesktopWidget();
 
         if (CrashLog.SmokeTest)
         {
@@ -221,6 +225,25 @@ public partial class App : Application
                     foreach (var section in new[] { "home", "qibla", "calendar", "player", "tools", "general", "about" })
                         main.NavigateTo(section);
                     CrashLog.Milestone("MAIN OK");
+                    // Tools labels must localize (the 1.0.13 screenshot bug:
+                    // blank titles/buttons/inputs on the Tools page).
+                    var tools = new Views.Pages.ToolsPage();
+                    AppServices.Loc.Apply(tools);
+                    var toolsOk = tools.SmokeLabelsPresent();
+                    CrashLog.Milestone(toolsOk ? "TOOLS OK" : "TOOLS MISSING");
+                    // Per-prayer adhan defaults ON (new install + migration).
+                    var fresh = new Models.AppSettings();
+                    fresh.Normalize();
+                    var migrated = new Models.AppSettings { SchemaVersion = 2 };
+                    foreach (var prayer in Enum.GetValues<Models.PrayerName>())
+                        migrated.For(prayer).Adhan = false;
+                    migrated.Normalize();
+                    bool AllAdhanOn(Models.AppSettings st) =>
+                        Enum.GetValues<Models.PrayerName>()
+                            .Where(prayer => prayer != Models.PrayerName.Sunrise)
+                            .All(prayer => st.For(prayer).Adhan);
+                    CrashLog.Milestone(AllAdhanOn(fresh) && AllAdhanOn(migrated)
+                        ? "ADHAN DEFAULT OK" : "ADHAN DEFAULT MISSING");
                     var categories = AppServices.Catalog.PlayerCategories;
                     var quran = categories.FirstOrDefault(c => c.Kind == "quran");
                     CrashLog.Milestone(quran is { Reciters.Count: > 0 } &&
@@ -440,6 +463,68 @@ public partial class App : Application
         ApplyThemeAndLanguage(_mainWindow);
         _mainWindow.Activate();
         _mainWindow.NavigateTo(section);
+    }
+
+    private void RefreshDesktopWidget()
+    {
+        if (AppServices.Settings.Current.DesktopWidgetEnabled &&
+            AppServices.Settings.Current.SetupCompleted)
+        {
+            _desktopWidget ??= new DesktopWidgetWindow();
+            _desktopWidget.Activate();
+        }
+        else if (_desktopWidget is not null)
+        {
+            _desktopWidget.Close();
+            _desktopWidget = null;
+        }
+    }
+
+    // Ctrl+Alt+P opens the main window from anywhere (PrayerBar-style).
+    // Message-only window + RegisterHotKey; failure is harmless.
+    private IntPtr _hotkeyWindow;
+    private WndProcDelegate? _hotkeyProc;
+
+    private delegate IntPtr WndProcDelegate(
+        IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet =
+        System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern IntPtr CreateWindowExW(int exStyle, string className,
+        string windowName, int style, int x, int y, int width, int height,
+        IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool RegisterHotKey(IntPtr hwnd, int id, uint modifiers, uint vk);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr DefWindowProcW(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet =
+        System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern IntPtr SetWindowLongPtrW(IntPtr hwnd, int index, IntPtr value);
+
+    private void RegisterGlobalHotkey(Microsoft.UI.Dispatching.DispatcherQueue dispatcher)
+    {
+        try
+        {
+            _hotkeyWindow = CreateWindowExW(0, "Static", "MuslimPrayerTimesHotkey",
+                0, 0, 0, 0, 0, new IntPtr(-3), IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+            if (_hotkeyWindow == IntPtr.Zero) return;
+            _hotkeyProc = (hwnd, msg, wParam, lParam) =>
+            {
+                if (msg == 0x0312) // WM_HOTKEY
+                    dispatcher.TryEnqueue(() => OpenMainWindow(null));
+                return DefWindowProcW(hwnd, msg, wParam, lParam);
+            };
+            SetWindowLongPtrW(_hotkeyWindow, -4,
+                System.Runtime.InteropServices.Marshal.GetFunctionPointerForDelegate(_hotkeyProc));
+            RegisterHotKey(_hotkeyWindow, 1, 0x0002 | 0x0001, 0x50); // Ctrl+Alt+P
+        }
+        catch
+        {
+            // Shortcut is a convenience; never block startup on it.
+        }
     }
 
     private void ShowWizard()

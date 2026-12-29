@@ -3,8 +3,9 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <ScrollViewer>
-        <StackPanel Padding="32,24,32,32" MaxWidth="760" HorizontalAlignment="Left">
+    <ScrollViewer HorizontalScrollMode="Disabled"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Style="{StaticResource PageContentStyle}">
             <TextBlock Tag="settings.notifications" Style="{StaticResource SectionTitleStyle}" />
             <TextBlock Tag="notifications.subtitle" Style="{StaticResource SectionSubtitleStyle}" />
 
@@ -31,6 +32,11 @@
                     </StackPanel>
                     <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="CatalogStatus" />
                     <TextBlock Style="{StaticResource NoteTextStyle}" Tag="notifications.placeholderNote" />
+                    <ToggleSwitch x:Name="QuietFullscreenToggle"
+                                  Tag="notifications.quietFullscreen"
+                                  Toggled="QuietFullscreenToggle_Toggled" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}"
+                               Tag="notifications.quietFullscreen.note" />
                 </StackPanel>
             </Border>
 

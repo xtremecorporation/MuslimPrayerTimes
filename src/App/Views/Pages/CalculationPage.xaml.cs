@@ -160,7 +160,7 @@ public sealed partial class CalculationPage : Page
             var box = new NumberBox
             {
                 Header = AppServices.Loc.PrayerName(prayer),
-                Width = 150,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
                 Minimum = -60,
                 Maximum = 60,
                 SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact,

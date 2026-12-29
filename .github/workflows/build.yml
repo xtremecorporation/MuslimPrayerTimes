@@ -142,7 +142,7 @@ jobs:
           $startup = Join-Path $logDir "startup.log"
           $adhanOk = (Test-Path $startup) -and (Select-String -Path $startup -Pattern "ADHAN OK" -Quiet)
           if (-not $adhanOk) { throw "Smoke test FAILED: default adhan did not resolve (see startup.log above)" }
-          foreach ($marker in @("MAIN OK","PLAYER OK","QIBLA OK")) {
+          foreach ($marker in @("MAIN OK","PLAYER OK","QIBLA OK","TOOLS OK","ADHAN DEFAULT OK")) {
             $found = (Test-Path $startup) -and (Select-String -Path $startup -Pattern $marker -Quiet)
             if (-not $found) { throw "Smoke test FAILED: '$marker' missing (see startup.log above)" }
             Write-Host "OK smoke marker: $marker"

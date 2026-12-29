@@ -220,12 +220,39 @@ public sealed class LocalizationService
                 case Slider slider: slider.Header = text; break;
                 case NavigationViewItem navItem: navItem.Content = text; break;
                 case Expander expander: expander.Header = text; break;
+                case CalendarDatePicker picker: picker.Header = text; break;
+                case AutoSuggestBox suggest: suggest.PlaceholderText = text; break;
+                case InfoBar infoBar: infoBar.Title = text; break;
             }
         }
 
+        // Walk the LOGICAL tree, not only the visual tree: right after
+        // Frame.Navigate the visual tree is not realized yet, which used to
+        // leave whole pages (Tools, Home/Qibla titles) without any labels.
+        foreach (var child in LogicalChildren(node))
+            ApplyRecursive(child);
+    }
+
+    private static IEnumerable<DependencyObject> LogicalChildren(DependencyObject node)
+    {
+        var seen = new HashSet<DependencyObject>();
         var count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(node);
         for (var i = 0; i < count; i++)
-            ApplyRecursive(Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(node, i));
+        {
+            var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(node, i);
+            if (seen.Add(child)) yield return child;
+        }
+        IEnumerable<object?> logical = node switch
+        {
+            Panel panel => panel.Children,
+            Border border => new object?[] { border.Child },
+            ScrollViewer scroll => new object?[] { scroll.Content },
+            ContentControl content => new object?[] { content.Content },
+            _ => Array.Empty<object?>(),
+        };
+        foreach (var item in logical)
+            if (item is DependencyObject child && seen.Add(child))
+                yield return child;
     }
 
     private bool PackExists(string code) => FindPackPath(code) is not null;

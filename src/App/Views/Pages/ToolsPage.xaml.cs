@@ -41,6 +41,12 @@ public sealed partial class ToolsPage : Page
         HijriDatePicker.Header = AppServices.Loc.Get("tools.gregorian");
     }
 
+    /// <summary>CI smoke check: every Tools label localized, none blank.</summary>
+    public bool SmokeLabelsPresent() =>
+        CheckIpButton.Content is string ip && !string.IsNullOrWhiteSpace(ip) &&
+        CashBox.Header is string cash && !string.IsNullOrWhiteSpace(cash) &&
+        NisabBox.Header is string nisab && !string.IsNullOrWhiteSpace(nisab);
+
     // ---------------------------------------------------------------- IP info
 
     private async void CheckIp_Click(object sender, RoutedEventArgs e)

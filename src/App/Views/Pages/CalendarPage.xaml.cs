@@ -99,6 +99,23 @@ public sealed partial class CalendarPage : Page
             catch { continue; }
             TablePanel.Children.Add(DayRow(date, day, date == today, anyRamadan));
         }
+
+        // Bring today's highlighted row into view (it sits below the fold
+        // late in the month). Same schedule service as Home, so the Dhuhr
+        // precaution (+3 for Bangladesh) matches everywhere.
+        if (_month.Year == today.Year && _month.Month == today.Month)
+        {
+            var todayIndex = today.Day; // header row + (day - 1)
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (todayIndex < TablePanel.Children.Count &&
+                    TablePanel.Children[todayIndex] is FrameworkElement row)
+                    row.StartBringIntoView(new BringIntoViewOptions
+                    {
+                        VerticalAlignmentRatio = 0.5,
+                    });
+            });
+        }
     }
 
     private Grid HeaderRow(bool ramadan)

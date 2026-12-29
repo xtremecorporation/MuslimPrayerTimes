@@ -171,6 +171,13 @@ public sealed class SchedulerService
             _ => true,
         };
         var played = false;
+        if (wantsSound && settings.QuietAdhanWhenFullscreen && IsFullscreenBusy())
+        {
+            // Meeting/game/presentation in front: notification only.
+            wantsSound = false;
+            CrashLog.Milestone(
+                $"Alert {alert.Prayer} {alert.Kind}: quiet (fullscreen busy)");
+        }
         if (wantsSound && choice.Source != SoundSource.Silent)
         {
             var path = _catalog.ResolvePlayablePath(choice, category);
@@ -269,6 +276,24 @@ public sealed class SchedulerService
         // New location/method/alerts take effect from the next tick; already-fired
         // alerts stay fired so toggling a setting never replays an adhan.
         _schedule.Invalidate();
+    }
+
+    [System.Runtime.InteropServices.DllImport("shell32.dll")]
+    private static extern int SHQueryUserNotificationState(out int state);
+
+    /// <summary>True while a fullscreen app, game or presentation is in
+    /// front (QUNS_BUSY / RUNNING_D3D_FULL_SCREEN / PRESENTATION_MODE).</summary>
+    private static bool IsFullscreenBusy()
+    {
+        try
+        {
+            return SHQueryUserNotificationState(out var state) == 0 &&
+                   state is 2 or 3 or 4;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private void TouchLastSeen(bool save = false)

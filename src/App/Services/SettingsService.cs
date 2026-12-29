@@ -54,6 +54,18 @@ public sealed class SettingsService
         }
     }
 
+    /// <summary>Replaces all settings (backup import) and persists them.</summary>
+    public void ReplaceCurrent(AppSettings settings)
+    {
+        lock (_gate)
+        {
+            Current = settings;
+            Current.Normalize();
+        }
+        Save();
+        SettingsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public void Save()
     {
         lock (_gate)

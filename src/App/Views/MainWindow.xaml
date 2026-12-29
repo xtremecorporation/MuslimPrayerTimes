@@ -9,7 +9,8 @@
                         IsSettingsVisible="False"
                         PaneDisplayMode="Left"
                         OpenPaneLength="260"
-                        SelectionChanged="Nav_SelectionChanged">
+                        SelectionChanged="Nav_SelectionChanged"
+                        ItemInvoked="Nav_ItemInvoked">
             <NavigationView.PaneHeader>
                 <StackPanel Orientation="Horizontal" Spacing="12" Padding="16,16,16,8">
                     <Image x:Name="LogoImage" Width="36" Height="36" />
@@ -25,6 +26,7 @@
                 <NavigationViewItem Tag="qibla" Content="Qibla" Icon="MapPin" />
                 <NavigationViewItem Tag="calendar" Content="Calendar" Icon="Calendar" />
                 <NavigationViewItem Tag="player" Content="Muslim Player" Icon="Play" />
+                <NavigationViewItem Tag="duas" Content="Duas" Icon="Bookmarks" />
                 <NavigationViewItem Tag="tools" Content="Tools" Icon="Repair" />
             </NavigationView.MenuItems>
 

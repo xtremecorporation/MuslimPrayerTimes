@@ -41,8 +41,9 @@
         </DataTemplate>
     </Page.Resources>
 
-    <ScrollViewer>
-        <StackPanel Padding="32,24,32,32" MaxWidth="760" HorizontalAlignment="Left">
+    <ScrollViewer HorizontalScrollMode="Disabled"
+                  HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Style="{StaticResource PageContentStyle}">
             <TextBlock Tag="settings.location" Style="{StaticResource SectionTitleStyle}" />
             <TextBlock Tag="location.subtitle" Style="{StaticResource SectionSubtitleStyle}" />
 

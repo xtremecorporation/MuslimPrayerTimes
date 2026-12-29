@@ -43,6 +43,7 @@ public sealed partial class NotificationsPage : Page
         MasterToggle.IsOn = Settings.NotificationsEnabled;
         ToastToggle.IsOn = Settings.ToastNotificationsEnabled;
         MissedToggle.IsOn = Settings.NotifyMissedPrayers;
+        QuietFullscreenToggle.IsOn = Settings.QuietAdhanWhenFullscreen;
 
         _defaultOptions = AppServices.Catalog
             .OptionsFor(SoundCategories.Notification, AppServices.Loc.CurrentCode).ToList();
@@ -489,6 +490,13 @@ public sealed partial class NotificationsPage : Page
     {
         if (_loading) return;
         Settings.NotifyMissedPrayers = MissedToggle.IsOn;
+        AppServices.Settings.Save();
+    }
+
+    private void QuietFullscreenToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        Settings.QuietAdhanWhenFullscreen = QuietFullscreenToggle.IsOn;
         AppServices.Settings.Save();
     }
 

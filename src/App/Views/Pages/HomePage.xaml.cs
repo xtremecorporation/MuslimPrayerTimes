@@ -200,6 +200,9 @@ public sealed partial class HomePage : Page
             HijriText.Text = HijriDate.Format(
                 schedule.NowAtLocation, settings.HijriAdjustmentDays, loc);
             LocationText.Text = settings.LocationDisplay;
+            RefreshRamadan(today, settings, loc);
+            RefreshExtraTimes(today, settings, loc);
+            RefreshTracker(today.Date, settings, loc);
 
             if (force || _renderedDate != today.Date || _renderedNext != nextPrayer)
             {
@@ -212,6 +215,174 @@ public sealed partial class HomePage : Page
         {
             CountdownText.Text = loc.Get("panel.unavailable");
         }
+    }
+
+    /// <summary>Ramadan card: sehri/iftar during Ramadan, otherwise a
+    /// countdown to the next Ramadan (Umm al-Qura, same adjustment).</summary>
+    private void RefreshRamadan(PrayerDay today, AppSettings settings,
+        LocalizationService loc)
+    {
+        try
+        {
+            var calendar = new System.Globalization.UmAlQuraCalendar();
+            var adjustment = Math.Clamp(settings.HijriAdjustmentDays, -2, 2);
+            var date = today.Date.ToDateTime(TimeOnly.MinValue).AddDays(adjustment);
+            RamadanCard.Visibility = Visibility.Visible;
+            RamadanTitle.Text = loc.Get("home.ramadan.title");
+            if (calendar.GetMonth(date) == 9)
+            {
+                _trackerLoading = true;
+                FastedTodayCheck.Visibility = Visibility.Visible;
+                FastedTodayCheck.IsChecked = settings.FastingLog.Contains(
+                    today.Date.ToString("yyyy-MM-dd"));
+                _trackerLoading = false;
+                string Time(PrayerName prayer) =>
+                    today.Times.TryGetValue(prayer, out var at)
+                        ? TimeFormat.Format(at, settings.Use24HourTime, loc.Culture)
+                        : "—";
+                RamadanBody.Text = loc.Format("home.ramadan.sehriIftar",
+                    Time(PrayerName.Fajr), Time(PrayerName.Maghrib));
+            }
+            else
+            {
+                var days = 0;
+                var probe = date;
+                while (calendar.GetMonth(probe) != 9 && days < 400)
+                {
+                    probe = probe.AddDays(1);
+                    days++;
+                }
+                RamadanBody.Text = loc.Format("home.ramadan.countdown", days);
+            }
+        }
+        catch
+        {
+            RamadanCard.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    /// <summary>Tahajjud (last third of the night) and Islamic midnight,
+    /// from today's Maghrib to tomorrow's Fajr.</summary>
+    private void RefreshExtraTimes(PrayerDay today, AppSettings settings,
+        LocalizationService loc)
+    {
+        try
+        {
+            if (!today.Times.TryGetValue(PrayerName.Maghrib, out var maghrib))
+            {
+                ExtraTimesText.Text = "";
+                return;
+            }
+            var tomorrow = AppServices.Schedule.GetDay(today.Date.AddDays(1));
+            if (!tomorrow.Times.TryGetValue(PrayerName.Fajr, out var fajr))
+            {
+                ExtraTimesText.Text = "";
+                return;
+            }
+            var night = fajr - maghrib;
+            var midnight = maghrib + TimeSpan.FromTicks(night.Ticks / 2);
+            var tahajjud = maghrib + TimeSpan.FromTicks(night.Ticks * 2 / 3);
+            string F(DateTimeOffset at) =>
+                TimeFormat.Format(at, settings.Use24HourTime, loc.Culture);
+            ExtraTimesText.Text = loc.Format("home.extraTimes",
+                F(tahajjud), F(midnight));
+        }
+        catch
+        {
+            ExtraTimesText.Text = "";
+        }
+    }
+
+    // ---------------------------------------------------------- tracker
+
+    private static readonly PrayerName[] TrackedPrayers =
+    {
+        PrayerName.Fajr, PrayerName.Dhuhr, PrayerName.Asr,
+        PrayerName.Maghrib, PrayerName.Isha,
+    };
+
+    private bool _trackerLoading;
+
+    private void RefreshTracker(DateOnly today, AppSettings settings,
+        LocalizationService loc)
+    {
+        _trackerLoading = true;
+        TrackerPanel.Children.Clear();
+        var key = today.ToString("yyyy-MM-dd");
+        var done = settings.PrayerLog.TryGetValue(key, out var list)
+            ? list : new List<string>();
+        foreach (var prayer in TrackedPrayers)
+        {
+            var check = new CheckBox
+            {
+                Content = loc.PrayerName(prayer),
+                IsChecked = done.Contains(prayer.ToString()),
+                Tag = prayer,
+                MinWidth = 110,
+            };
+            check.Checked += Tracker_Changed;
+            check.Unchecked += Tracker_Changed;
+            TrackerPanel.Children.Add(check);
+        }
+        // Streak: consecutive full days ending today (or yesterday).
+        var streak = 0;
+        var probe = FullDay(today, settings) ? today : today.AddDays(-1);
+        while (FullDay(probe, settings))
+        {
+            streak++;
+            probe = probe.AddDays(-1);
+        }
+        StreakText.Text = loc.Format("home.streak", streak);
+        var weekDone = 0;
+        for (var i = 0; i < 7; i++)
+        {
+            var dayKey = today.AddDays(-i).ToString("yyyy-MM-dd");
+            if (settings.PrayerLog.TryGetValue(dayKey, out var dayList))
+                weekDone += TrackedPrayers.Count(p => dayList.Contains(p.ToString()));
+        }
+        TrackerWeekText.Text = loc.Format("home.trackerWeek", weekDone, 35);
+        _trackerLoading = false;
+    }
+
+    private static bool FullDay(DateOnly date, AppSettings settings) =>
+        settings.PrayerLog.TryGetValue(date.ToString("yyyy-MM-dd"), out var list) &&
+        TrackedPrayers.All(p => list.Contains(p.ToString()));
+
+    private void Tracker_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_trackerLoading || sender is not CheckBox { Tag: PrayerName prayer } check)
+            return;
+        var settings = AppServices.Settings.Current;
+        var key = AppServices.Schedule.NowAtLocation.ToString("yyyy-MM-dd");
+        if (!settings.PrayerLog.TryGetValue(key, out var list))
+            settings.PrayerLog[key] = list = new List<string>();
+        if (check.IsChecked == true)
+        {
+            if (!list.Contains(prayer.ToString())) list.Add(prayer.ToString());
+        }
+        else
+        {
+            list.Remove(prayer.ToString());
+        }
+        AppServices.Settings.Save();
+        RefreshTracker(DateOnly.FromDateTime(
+            AppServices.Schedule.NowAtLocation.DateTime), settings, AppServices.Loc);
+    }
+
+    private void FastedToday_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_trackerLoading) return;
+        var settings = AppServices.Settings.Current;
+        var key = AppServices.Schedule.NowAtLocation.ToString("yyyy-MM-dd");
+        if (FastedTodayCheck.IsChecked == true)
+        {
+            if (!settings.FastingLog.Contains(key)) settings.FastingLog.Add(key);
+        }
+        else
+        {
+            settings.FastingLog.Remove(key);
+        }
+        AppServices.Settings.Save();
     }
 
     private void BuildRows(PrayerDay today, PrayerName nextPrayer, bool nextIsTomorrow)

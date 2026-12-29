@@ -60,6 +60,7 @@ public sealed partial class GeneralPage : Page
         AutoUpdateToggle.IsOn = settings.AutoCheckForUpdates;
         TelemetryToggle.IsOn = settings.TelemetryEnabled;
         CacheToggle.IsOn = settings.BackgroundCacheEnabled;
+        DesktopWidgetToggle.IsOn = settings.DesktopWidgetEnabled;
 
         loc.Apply(this);
         _loading = false;
@@ -117,6 +118,66 @@ public sealed partial class GeneralPage : Page
 
     private void RunSetupButton_Click(object sender, RoutedEventArgs e) =>
         AppServices.OpenSetup?.Invoke();
+
+    private void DesktopWidgetToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        AppServices.Settings.Current.DesktopWidgetEnabled = DesktopWidgetToggle.IsOn;
+        AppServices.Settings.Save();
+        AppServices.RefreshDesktopWidget?.Invoke();
+    }
+
+    private async void ExportSettingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var picker = new Windows.Storage.Pickers.FileSavePicker
+            {
+                SuggestedFileName = "muslim-prayer-times-settings",
+            };
+            picker.FileTypeChoices.Add("JSON", new List<string> { ".json" });
+            WinRT.Interop.InitializeWithWindow.Initialize(
+                picker, AppServices.PickerWindowHandle);
+            var file = await picker.PickSaveFileAsync();
+            if (file is null) return;
+            AppServices.Settings.Save();
+            var json = await System.IO.File.ReadAllTextAsync(
+                AppServices.Settings.SettingsPath);
+            await Windows.Storage.FileIO.WriteTextAsync(file, json);
+        }
+        catch
+        {
+            // Backup is best-effort; never crash settings over it.
+        }
+    }
+
+    private async void ImportSettingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var picker = new Windows.Storage.Pickers.FileOpenPicker();
+            picker.FileTypeFilter.Add(".json");
+            WinRT.Interop.InitializeWithWindow.Initialize(
+                picker, AppServices.PickerWindowHandle);
+            var file = await picker.PickSingleFileAsync();
+            if (file is null) return;
+            var json = await Windows.Storage.FileIO.ReadTextAsync(file);
+            var imported = System.Text.Json.JsonSerializer
+                .Deserialize<Models.AppSettings>(json);
+            if (imported is null) return;
+            imported.Normalize();
+            AppServices.Settings.ReplaceCurrent(imported);
+            AppServices.Loc.SetLanguage(
+                ResolveLanguageCode(imported.LanguageCode));
+            AppServices.RefreshWindows?.Invoke();
+            AppServices.RefreshDesktopWidget?.Invoke();
+            Load();
+        }
+        catch
+        {
+            // A bad backup file must not break the running settings.
+        }
+    }
 
     private void UpdateLanguageNote()
     {

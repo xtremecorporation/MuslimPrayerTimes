@@ -54,7 +54,7 @@ public sealed partial class QiblaPage : Page
     {
         var loc = AppServices.Loc;
         Compass.Children.Clear();
-        const double size = 320;
+        const double size = 340;
         const double center = size / 2;
         const double radius = 148;
 

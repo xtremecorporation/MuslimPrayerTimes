@@ -82,7 +82,7 @@ public sealed class PrayerAlertSettings
 public sealed class AppSettings
 {
     /// <summary>Schema version for future migrations.</summary>
-    public int SchemaVersion { get; set; } = 2;
+    public int SchemaVersion { get; set; } = 3;
 
     /// <summary>False until the first-run setup wizard finishes.</summary>
     public bool SetupCompleted { get; set; }
@@ -197,6 +197,19 @@ public sealed class AppSettings
     /// <summary>Background-cache small Muslim Player items for instant play.</summary>
     public bool BackgroundCacheEnabled { get; set; } = true;
 
+    /// <summary>Prayer tracker: "yyyy-MM-dd" -> prayers marked done that day.</summary>
+    public Dictionary<string, List<string>> PrayerLog { get; set; } = new();
+
+    /// <summary>Fasting tracker: "yyyy-MM-dd" days marked as fasted.</summary>
+    public List<string> FastingLog { get; set; } = new();
+
+    /// <summary>Quiet adhan (notification only) while a fullscreen app /
+    /// presentation / game is in front — meeting-friendly.</summary>
+    public bool QuietAdhanWhenFullscreen { get; set; }
+
+    /// <summary>Always-on-top desktop mini widget with next prayer.</summary>
+    public bool DesktopWidgetEnabled { get; set; }
+
     [JsonIgnore]
     public string LocationDisplay =>
         string.IsNullOrWhiteSpace(CityName)
@@ -225,12 +238,12 @@ public sealed class AppSettings
 
     private static PrayerAlertSettings DefaultFor(PrayerName prayer)
     {
-        // Parity defaults: Notify on (Sunrise off), Adhan off,
-        // Remind on for Dhuhr (20m) and Maghrib (10m) only.
+        // Defaults: Notify and full Adhan on for every prayer (Sunrise has
+        // no adhan), Remind on for Dhuhr (20m) and Maghrib (10m) only.
         var settings = new PrayerAlertSettings
         {
             Notify = prayer != PrayerName.Sunrise,
-            Adhan = false,
+            Adhan = prayer != PrayerName.Sunrise,
             Remind = prayer is PrayerName.Dhuhr or PrayerName.Maghrib,
             ReminderMinutesOverride = prayer switch
             {
@@ -261,6 +274,20 @@ public sealed class AppSettings
                 string.Equals(CountryCode, "BD", StringComparison.OrdinalIgnoreCase))
                 Adjustments.TryAdd("Dhuhr", 3);
             SchemaVersion = 2;
+        }
+        // Schema 2 -> 3 migration (2026-12-29 screenshot check): the global
+        // full-adhan default was on, but each prayer's own Adhan toggle still
+        // showed Off. Turn every prayer's adhan on once (Sunrise excluded);
+        // the user can switch any of them off again in Notifications.
+        if (SchemaVersion < 3)
+        {
+            PrayerLog ??= new Dictionary<string, List<string>>();
+        FastingLog ??= new List<string>();
+        Prayers ??= CreateDefaultPrayers();
+            foreach (var prayer in Enum.GetValues<PrayerName>())
+                if (prayer != PrayerName.Sunrise)
+                    For(prayer).Adhan = true;
+            SchemaVersion = 3;
         }
         Prayers ??= CreateDefaultPrayers();
         Adjustments ??= new Dictionary<string, int>();

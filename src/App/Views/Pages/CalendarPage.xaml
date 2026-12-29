@@ -17,7 +17,7 @@
         </StackPanel>
 
         <!-- Month navigation -->
-        <Grid Grid.Row="1" Margin="0,0,0,12" MaxWidth="900" HorizontalAlignment="Left">
+        <Grid Grid.Row="1" Margin="0,0,0,12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -40,8 +40,10 @@
 
         <!-- Month table (rows built in code-behind) -->
         <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="8" Margin="0"
-                MaxWidth="900" HorizontalAlignment="Left">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
+               >
+            <ScrollViewer x:Name="TableScroll" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollMode="Disabled"
+                              HorizontalScrollBarVisibility="Disabled">
                 <StackPanel x:Name="TablePanel" Spacing="0" />
             </ScrollViewer>
         </Border>

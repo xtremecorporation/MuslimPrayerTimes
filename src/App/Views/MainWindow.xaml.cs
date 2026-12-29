@@ -20,6 +20,7 @@ public sealed partial class MainWindow : Window
         ["qibla"] = typeof(QiblaPage),
         ["calendar"] = typeof(CalendarPage),
         ["player"] = typeof(PlayerPage),
+        ["duas"] = typeof(DuasPage),
         ["tools"] = typeof(ToolsPage),
         ["general"] = typeof(GeneralPage),
         ["location"] = typeof(LocationPage),
@@ -98,6 +99,22 @@ public sealed partial class MainWindow : Window
             NavigateFrame(tag);
     }
 
+    // Footer child items (Focus Mode, About, ...) did not always move the
+    // highlight, leaving a stale section lit. Invoking an item always
+    // selects exactly that item and opens its page.
+    private void Nav_ItemInvoked(NavigationView sender,
+        NavigationViewItemInvokedEventArgs args)
+    {
+        if (args.InvokedItemContainer is NavigationViewItem { Tag: string tag } item &&
+            Pages.ContainsKey(tag))
+        {
+            if (SettingsPages.Contains(tag))
+                ExpandSettings();
+            Nav.SelectedItem = item;
+            NavigateFrame(tag);
+        }
+    }
+
     private void NavigateFrame(string tag)
     {
         if (Pages.TryGetValue(tag, out var pageType) &&
@@ -105,7 +122,10 @@ public sealed partial class MainWindow : Window
         {
             ContentFrame.Navigate(pageType);
             if (ContentFrame.Content is FrameworkElement root)
+            {
                 AppServices.Loc.Apply(root);
+                root.Loaded += (_, _) => AppServices.Loc.Apply(root);
+            }
         }
     }
 
@@ -138,6 +158,7 @@ public sealed partial class MainWindow : Window
                 "qibla" => loc.Get("nav.qibla"),
                 "calendar" => loc.Get("nav.calendar"),
                 "player" => loc.Get("nav.player"),
+                "duas" => loc.Get("nav.duas"),
                 "tools" => loc.Get("nav.tools"),
                 "settings" => loc.Get("nav.settings"),
                 _ => loc.Get("settings." + tag),

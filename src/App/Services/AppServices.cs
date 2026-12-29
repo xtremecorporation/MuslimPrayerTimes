@@ -48,6 +48,9 @@ public static class AppServices
     /// <summary>Set by App: applies theme + language to every open window.</summary>
     public static Action? RefreshWindows { get; set; }
 
+    /// <summary>Set by App: shows/hides the desktop widget per settings.</summary>
+    public static Action? RefreshDesktopWidget { get; set; }
+
     public static void Initialize(DispatcherQueue dispatcher)
     {
         Dispatcher = dispatcher;
