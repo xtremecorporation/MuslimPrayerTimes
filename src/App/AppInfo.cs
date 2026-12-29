@@ -31,18 +31,19 @@ public static class AppInfo
 
     /// <summary>
     /// Thank-you page opened in the browser after uninstall (installer mirrors
-    /// this constant). The page itself is built on the website later by Rayhan;
-    /// until then the link is simply reserved. See docs/uninstall.md.
+    /// this constant). The page lives on the X-TREME website at this reserved
+    /// address. See docs/uninstall.md.
     /// </summary>
     public const string UninstallThankYouUrl =
         "https://xtcorp.pro.bd/muslim-prayer-times/thank-you";
 
     /// <summary>
-    /// Control panel (Cloudflare Worker, see panel/README.md). Empty until
-    /// Rayhan deploys it and pastes the workers.dev URL here; while empty the
-    /// app reads the catalog from GitHub and sends no telemetry. Once set,
-    /// panel changes sync directly (ETag poll, no cache) and anonymous
-    /// usage numbers go to the panel.
+    /// Control panel address — RESERVED for the X-TREME master panel
+    /// (Rayhan, 2026-12-29): every product's control will live in one panel,
+    /// and this app will point at that address once it is deployed. While
+    /// empty the app reads the catalog from GitHub and sends no telemetry;
+    /// once set, panel changes sync directly (ETag poll, no cache) and
+    /// anonymous usage numbers go to the panel. See panel/README.md.
     /// </summary>
     public const string PanelBaseUrl = "";
 
