@@ -82,7 +82,7 @@ public sealed class PrayerAlertSettings
 public sealed class AppSettings
 {
     /// <summary>Schema version for future migrations.</summary>
-    public int SchemaVersion { get; set; } = 1;
+    public int SchemaVersion { get; set; } = 2;
 
     /// <summary>False until the first-run setup wizard finishes.</summary>
     public bool SetupCompleted { get; set; }
@@ -156,7 +156,12 @@ public sealed class AppSettings
     // Defaults section (parity 3.4): applies unless a prayer overrides it.
     public SoundChoice DefaultSound { get; set; } =
         SoundChoice.Bundled("builtin-notification-chime", "Gentle Chime");
-    public bool DefaultPlayFullAdhan { get; set; }
+    /// <summary>
+    /// Full adhan at prayer time, ON by default. (Mac parity default was off with a
+    /// short chime, but a prayer-times app whose adhan never plays by default fails
+    /// its purpose — Rayhan's PC test, 2026-12-29. Still one toggle to turn off.)
+    /// </summary>
+    public bool DefaultPlayFullAdhan { get; set; } = true;
     /// <summary>Default early reminder lead, 0 = off (range 0–45).</summary>
     public int DefaultReminderMinutes { get; set; }
     /// <summary>Default iqamah offset, 0 = off (range 0–45).</summary>
@@ -227,6 +232,21 @@ public sealed class AppSettings
     /// <summary>Repairs anything a hand-edited / older settings file might be missing.</summary>
     public void Normalize()
     {
+        // Schema 1 -> 2 migration (2026-12-29 PC test): settings saved by the
+        // first build had full adhan off by default, so prayer time only chimed.
+        // Turn it on once; the user can switch it off again in Notifications.
+        // Bangladesh installs also get the +3 minute Dhuhr precaution the
+        // Islamic Foundation / local mosque timetables use (solar noon itself
+        // is exact, but the waqt is announced a few minutes after zawal).
+        if (SchemaVersion < 2)
+        {
+            DefaultPlayFullAdhan = true;
+            Adjustments ??= new Dictionary<string, int>();
+            if (string.IsNullOrWhiteSpace(CountryCode) ||
+                string.Equals(CountryCode, "BD", StringComparison.OrdinalIgnoreCase))
+                Adjustments.TryAdd("Dhuhr", 3);
+            SchemaVersion = 2;
+        }
         Prayers ??= CreateDefaultPrayers();
         Adjustments ??= new Dictionary<string, int>();
         DefaultSound ??= SoundChoice.Bundled("builtin-notification-chime", "Gentle Chime");

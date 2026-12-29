@@ -131,7 +131,17 @@ jobs:
               Write-Host "----- $log (missing) -----"
             }
           }
+          # Bundled adhan/sound files must be in the installed layout, and the
+          # app itself must resolve the default adhan to a real file.
+          $soundsDir = Join-Path $env:LOCALAPPDATA "Muslim Prayer Times\current\Sounds"
+          foreach ($sound in @("adhan-makkah.mp3","adhan-madinah.mp3","adhan-fajr-malmo.mp3","builtin-notification-chime.wav","catalog.json")) {
+            $soundPath = Join-Path $soundsDir $sound
+            if (-not (Test-Path $soundPath)) { throw "Installed sound missing: $soundPath" }
+            Write-Host "OK installed sound: $sound"
+          }
           $startup = Join-Path $logDir "startup.log"
+          $adhanOk = (Test-Path $startup) -and (Select-String -Path $startup -Pattern "ADHAN OK" -Quiet)
+          if (-not $adhanOk) { throw "Smoke test FAILED: default adhan did not resolve (see startup.log above)" }
           $ok = (Test-Path $startup) -and (Select-String -Path $startup -Pattern "SMOKE OK" -Quiet)
           if ($app.ExitCode -ne 0 -or -not $ok) {
             throw "Smoke test FAILED (exit=$($app.ExitCode), smokeOk=$ok) — see logs above"

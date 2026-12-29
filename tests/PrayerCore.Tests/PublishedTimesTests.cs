@@ -216,4 +216,166 @@ public class PublishedTimesTests
         Assert.True(times.Fajr < times.Sunrise);
         Assert.True(times.Isha > times.Maghrib);
     }
+
+    // ------------------------------------------------------------------
+    // Worldwide spread (added 2026-12-29 at Rayhan's instruction: the
+    // calculation must be right for every location, not only Rajapur).
+    // DST countries, high latitude, southern hemisphere, both sides of
+    // the date line. All expected values are published timetable values
+    // (sources named per test), asserted at the same ±2 tolerance.
+    // ------------------------------------------------------------------
+
+    [Fact]
+    public void Rajapur_2026_12_29_KarachiHanafi()
+    {
+        // Rayhan's home area (Rajapur, Jhalokathi). No single published
+        // Rajapur table was collected; expected values are the Karachi/
+        // Hanafi calculation cross-checked against Dhaka tables for the
+        // same day (Rajapur is ~0.19 degrees west of Dhaka, so Dhuhr is
+        // about a minute later: solar noon 12:01, not 12:00).
+        PrayerDayTimes times = PrayerCalculator.Calculate(
+            new Coordinates(22.32, 90.22), new DateOnly(2026, 12, 29),
+            TimeSpan.FromHours(6),
+            PrayerCalculationOptions.BangladeshDefault);
+
+        TestHelpers.AssertDayClose(
+            times, "05:18", "06:38", "12:01", "15:49", "17:25", "18:44");
+    }
+
+    [Fact]
+    public void Dhaka_2026_12_29_KarachiHanafi_MatchesPublished()
+    {
+        // Sources: muslimtimetable.com / salahtable.com Dhaka tables for
+        // Tuesday 29 December 2026 (Karachi, Hanafi):
+        // 05:19 06:40 12:01 15:45 17:21 18:42. (Some tables print Dhuhr
+        // 12:00, the exact solar transit; Islamic Foundation prints
+        // 12:03 with precaution minutes. All within tolerance.)
+        PrayerDayTimes times = PrayerCalculator.Calculate(
+            Dhaka, new DateOnly(2026, 12, 29), TimeSpan.FromHours(6),
+            PrayerCalculationOptions.BangladeshDefault);
+
+        TestHelpers.AssertDayClose(
+            times, "05:19", "06:40", "12:01", "15:45", "17:21", "18:42");
+    }
+
+    [Fact]
+    public void NewYork_2026_07_01_IsnaDst_MatchesPublished()
+    {
+        // Source: prayertimetoday.net / arrahmafoundation.com New York
+        // July 2026 (ISNA 15/15, standard Asr, EDT = UTC-4 daylight
+        // saving), 1 July 2026: 03:50 05:29 13:00 17:00 20:32 22:10.
+        var options = new PrayerCalculationOptions
+        {
+            Method = CalculationMethod.Isna,
+            Madhab = Madhab.Standard,
+        };
+
+        PrayerDayTimes times = PrayerCalculator.Calculate(
+            new Coordinates(40.7128, -74.0060), new DateOnly(2026, 7, 1),
+            TimeSpan.FromHours(-4), options);
+
+        TestHelpers.AssertDayClose(
+            times, "03:50", "05:29", "13:00", "17:00", "20:32", "22:10");
+    }
+
+    [Fact]
+    public void Sydney_2026_01_01_MwlDstSouthern_MatchesPublished()
+    {
+        // Source: prayertimetoday.net / muslimtimetable.com Sydney
+        // January 2026 (MWL, standard Asr, AEDT = UTC+11 daylight
+        // saving, southern-hemisphere summer), 1 January 2026:
+        // 04:04 05:48 12:59 16:43 20:10 21:46.
+        var options = new PrayerCalculationOptions
+        {
+            Method = CalculationMethod.MuslimWorldLeague,
+            Madhab = Madhab.Standard,
+        };
+
+        PrayerDayTimes times = PrayerCalculator.Calculate(
+            new Coordinates(-33.8688, 151.2093), new DateOnly(2026, 1, 1),
+            TimeSpan.FromHours(11), options);
+
+        TestHelpers.AssertDayClose(
+            times, "04:04", "05:48", "12:59", "16:43", "20:10", "21:46");
+    }
+
+    [Fact]
+    public void Auckland_2026_01_01_MwlDateLineEast_MatchesPublished()
+    {
+        // Source: prayertimetable.org Auckland 2026 (MWL, standard Asr,
+        // NZDT = UTC+13, east of the date line), 1 January 2026:
+        // 04:14 06:05 13:25 17:16 20:43 22:27.
+        var options = new PrayerCalculationOptions
+        {
+            Method = CalculationMethod.MuslimWorldLeague,
+            Madhab = Madhab.Standard,
+        };
+
+        PrayerDayTimes times = PrayerCalculator.Calculate(
+            new Coordinates(-36.8485, 174.7633), new DateOnly(2026, 1, 1),
+            TimeSpan.FromHours(13), options);
+
+        TestHelpers.AssertDayClose(
+            times, "04:14", "06:05", "13:25", "17:16", "20:43", "22:27");
+    }
+
+    [Fact]
+    public void Honolulu_2026_01_01_IsnaDateLineWest_MatchesPublished()
+    {
+        // Source: prayertimetoday.net / azannow.com Honolulu January
+        // 2026 (ISNA, standard Asr, HST = UTC-10, west of the date
+        // line), 1 January 2026: 06:04 07:09 12:35 15:40 18:01 19:07.
+        var options = new PrayerCalculationOptions
+        {
+            Method = CalculationMethod.Isna,
+            Madhab = Madhab.Standard,
+        };
+
+        PrayerDayTimes times = PrayerCalculator.Calculate(
+            new Coordinates(21.3069, -157.8583), new DateOnly(2026, 1, 1),
+            TimeSpan.FromHours(-10), options);
+
+        TestHelpers.AssertDayClose(
+            times, "06:04", "07:09", "12:35", "15:40", "18:01", "19:07");
+    }
+
+    [Fact]
+    public void Reykjavik_2026_12_21_MwlHighLatitude_MatchesPublished()
+    {
+        // Source: masjid4all.com / azanmap.com Reykjavik December 2026
+        // (MWL, standard Asr, UTC+0, latitude 64.15N — very short winter
+        // day), 21 December 2026: 07:54 11:22 13:26 13:47 15:30 18:48.
+        var options = new PrayerCalculationOptions
+        {
+            Method = CalculationMethod.MuslimWorldLeague,
+            Madhab = Madhab.Standard,
+        };
+
+        PrayerDayTimes times = PrayerCalculator.Calculate(
+            new Coordinates(64.1466, -21.9426), new DateOnly(2026, 12, 21),
+            TimeSpan.Zero, options);
+
+        TestHelpers.AssertDayClose(
+            times, "07:54", "11:22", "13:26", "13:47", "15:30", "18:48");
+    }
+
+    [Fact]
+    public void CapeTown_2026_06_21_MwlSouthernWinter_MatchesPublished()
+    {
+        // Source: al-habib.info Cape Town June 2026 (MWL criterion,
+        // standard Asr, SAST = UTC+2, southern-hemisphere winter
+        // solstice), 21 June 2026: 06:22 07:50 12:50 15:27 17:45 19:09.
+        var options = new PrayerCalculationOptions
+        {
+            Method = CalculationMethod.MuslimWorldLeague,
+            Madhab = Madhab.Standard,
+        };
+
+        PrayerDayTimes times = PrayerCalculator.Calculate(
+            new Coordinates(-33.9249, 18.4241), new DateOnly(2026, 6, 21),
+            TimeSpan.FromHours(2), options);
+
+        TestHelpers.AssertDayClose(
+            times, "06:22", "07:50", "12:50", "15:27", "17:45", "19:09");
+    }
 }

@@ -99,7 +99,13 @@ $requiredPublishFiles = @(
     "Assets\Languages\en.json",
     "Data\countries.json",
     "Data\cities.json",
-    "Sounds\catalog.json"
+    "Sounds\catalog.json",
+    "Sounds\adhan-makkah.mp3",
+    "Sounds\adhan-madinah.mp3",
+    "Sounds\adhan-fajr-malmo.mp3",
+    "Sounds\builtin-notification-chime.wav",
+    "Sounds\builtin-reminder-soft.wav",
+    "Sounds\builtin-iqamah-tone.wav"
 )
 $missingPublishFiles = @()
 foreach ($file in $requiredPublishFiles) {

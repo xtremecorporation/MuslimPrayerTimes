@@ -175,6 +175,9 @@ public sealed class SchedulerService
         {
             var path = _catalog.ResolvePlayablePath(choice, category);
             played = _audio.Play(path, title, prayerSettings.Volume, prayerSettings.FadeInSeconds);
+            CrashLog.Milestone(
+                $"Alert {alert.Prayer} {alert.Kind}: sound={choice.Id ?? choice.Source.ToString()} " +
+                $"path={path ?? "(none)"} played={played} volume={prayerSettings.Volume:0.00}");
         }
 
         var wantsToast = settings.ToastNotificationsEnabled &&

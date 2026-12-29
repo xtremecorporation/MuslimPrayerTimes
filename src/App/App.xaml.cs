@@ -182,6 +182,23 @@ public partial class App : Application
             timer.Tick += (_, _) =>
             {
                 timer.Stop();
+                // The adhan path must resolve to a real bundled file in the
+                // installed layout (a missing audio file is silent failure).
+                try
+                {
+                    var choice = Models.SoundChoice.Bundled("adhan-makkah", "Makkah");
+                    var path = AppServices.Catalog.ResolvePlayablePath(
+                        choice, Models.SoundCategories.Adhan);
+                    var ok = path is not null && System.IO.File.Exists(path);
+                    CrashLog.Milestone(ok
+                        ? $"ADHAN OK {path}"
+                        : $"ADHAN MISSING path={path ?? "(null)"}");
+                }
+                catch (Exception ex)
+                {
+                    CrashLog.Log("SmokeAdhanCheck", ex);
+                    CrashLog.Milestone("ADHAN MISSING (exception)");
+                }
                 CrashLog.Milestone("SMOKE OK");
                 ExitApp();
             };

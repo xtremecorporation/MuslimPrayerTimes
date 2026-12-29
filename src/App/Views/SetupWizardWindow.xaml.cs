@@ -223,6 +223,12 @@ public sealed partial class SetupWizardWindow : Window
             settings.Longitude = Math.Clamp(LongitudeBox.Value, -180, 180);
         }
 
+        // Bangladesh timetables (Islamic Foundation / local mosques) announce
+        // Dhuhr a few minutes after solar noon; match that by default.
+        // Adjustable any time in Calculation settings.
+        if (string.Equals(settings.CountryCode, "BD", StringComparison.OrdinalIgnoreCase))
+            settings.Adjustments.TryAdd("Dhuhr", 3);
+
         settings.SetupCompleted = true;
         AppServices.Settings.Save();
         AutoStartService.SetEnabled(settings.AutoStart);

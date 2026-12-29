@@ -155,8 +155,11 @@ public sealed class SoundCatalogService
             var path = entry is not null ? LocalPathFor(entry) : null;
             if (path is not null && File.Exists(path)) return path;
             // Even without a catalog entry, the bundled file name is conventional.
-            var conventional = Path.Combine(BundledSoundsDirectory, id + ".wav");
-            if (File.Exists(conventional)) return conventional;
+            foreach (var extension in new[] { ".mp3", ".wav" })
+            {
+                var conventional = Path.Combine(BundledSoundsDirectory, id + extension);
+                if (File.Exists(conventional)) return conventional;
+            }
         }
         return null;
     }

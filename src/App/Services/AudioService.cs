@@ -52,7 +52,10 @@ public sealed class AudioService : IDisposable
     {
         Stop();
         if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        {
+            CrashLog.Milestone($"AudioService.Play: file missing: {filePath ?? "(null)"}");
             return false;
+        }
 
         try
         {
@@ -67,8 +70,9 @@ public sealed class AudioService : IDisposable
             PlaybackStateChanged?.Invoke(this, EventArgs.Empty);
             return true;
         }
-        catch
+        catch (Exception ex)
         {
+            CrashLog.Log("AudioService.Play", ex);
             IsPlaying = false;
             NowPlayingLabel = null;
             return false;
