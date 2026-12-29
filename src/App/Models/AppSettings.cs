@@ -188,6 +188,15 @@ public sealed class AppSettings
     /// <summary>Notification announcements already shown — shown only once.</summary>
     public List<string> ShownNotificationIds { get; set; } = new();
 
+    /// <summary>Anonymous usage numbers to the control panel (opt-out in Settings).</summary>
+    public bool TelemetryEnabled { get; set; } = true;
+
+    /// <summary>Random anonymous install id for counting installs (no personal data).</summary>
+    public string? InstallId { get; set; }
+
+    /// <summary>Background-cache small Muslim Player items for instant play.</summary>
+    public bool BackgroundCacheEnabled { get; set; } = true;
+
     [JsonIgnore]
     public string LocationDisplay =>
         string.IsNullOrWhiteSpace(CityName)

@@ -19,6 +19,8 @@ public static class AppServices
     public static TrayIconService Tray { get; private set; } = null!;
     public static SchedulerService Scheduler { get; private set; } = null!;
     public static MuslimPlayerService Player { get; private set; } = null!;
+    public static TelemetryService Telemetry { get; private set; } = null!;
+    public static PlayerCacheService PlayerCache { get; private set; } = null!;
     public static DispatcherQueue Dispatcher { get; private set; } = null!;
 
     /// <summary>Set by App: opens (or focuses) the main window, optionally on a
@@ -66,6 +68,8 @@ public static class AppServices
         Scheduler = new SchedulerService(
             Settings, Schedule, Catalog, Audio, Notifications, Loc, dispatcher);
         Player = new MuslimPlayerService(Settings);
+        Telemetry = new TelemetryService(Settings);
+        PlayerCache = new PlayerCacheService(Settings);
         // The adhan always wins: pause Muslim Player playback when it starts.
         Audio.PlaybackStateChanged += (_, _) =>
         {

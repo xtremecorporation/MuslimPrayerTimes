@@ -96,6 +96,12 @@ public sealed class CatalogSound
     public bool Bundled { get; set; }
     public string? Credit { get; set; }
     public string? License { get; set; }
+    /// <summary>Targeting: empty = everywhere.</summary>
+    public List<string> Countries { get; set; } = new();
+    public List<string> Cities { get; set; } = new();
+    public List<string> Languages { get; set; } = new();
+    /// <summary>Panel may mark small items for silent background caching.</summary>
+    public bool Cache { get; set; }
 
     public string NameFor(string languageCode) =>
         Names.TryGetValue(languageCode, out var name) ? name
@@ -151,6 +157,10 @@ public sealed class PlayerCategory
     public Dictionary<string, string> Names { get; set; } = new();
     public List<PlayerReciter> Reciters { get; set; } = new();
     public List<PlayerItem> Items { get; set; } = new();
+    /// <summary>Targeting: empty = everywhere (panel sets per country/city/language).</summary>
+    public List<string> Countries { get; set; } = new();
+    public List<string> Cities { get; set; } = new();
+    public List<string> Languages { get; set; } = new();
 
     public string NameFor(string languageCode) =>
         Names.TryGetValue(languageCode, out var name) ? name
@@ -168,6 +178,12 @@ public sealed class PlayerReciter
     public string UrlTemplate { get; set; } = "";
     public string? Credit { get; set; }
     public string? License { get; set; }
+    /// <summary>Targeting: empty = everywhere.</summary>
+    public List<string> Countries { get; set; } = new();
+    public List<string> Cities { get; set; } = new();
+    public List<string> Languages { get; set; } = new();
+    /// <summary>Panel may mark small items for silent background caching.</summary>
+    public bool Cache { get; set; }
 
     public string NameFor(string languageCode) =>
         Names.TryGetValue(languageCode, out var name) ? name
@@ -190,6 +206,12 @@ public sealed class PlayerItem
     public double DurationSec { get; set; }
     public string? Credit { get; set; }
     public string? License { get; set; }
+    /// <summary>Targeting: empty = everywhere.</summary>
+    public List<string> Countries { get; set; } = new();
+    public List<string> Cities { get; set; } = new();
+    public List<string> Languages { get; set; } = new();
+    /// <summary>Panel may mark small items for silent background caching.</summary>
+    public bool Cache { get; set; }
 
     public string NameFor(string languageCode) =>
         Names.TryGetValue(languageCode, out var name) ? name
@@ -250,4 +272,17 @@ public sealed class Announcement
 
     public bool IsActiveAt(DateTimeOffset now) =>
         (StartsAt is null || now >= StartsAt) && (EndsAt is null || now <= EndsAt);
+}
+
+/// <summary>Country/city/language targeting shared by banners and player content.</summary>
+public static class Targeting
+{
+    public static bool Matches(List<string> countries, List<string> cities,
+        List<string> languages, string? countryCode, string? cityName, string languageCode) =>
+        (countries.Count == 0 || (countryCode is not null &&
+            countries.Contains(countryCode, StringComparer.OrdinalIgnoreCase))) &&
+        (cities.Count == 0 || (cityName is not null &&
+            cities.Contains(cityName, StringComparer.OrdinalIgnoreCase))) &&
+        (languages.Count == 0 ||
+            languages.Contains(languageCode, StringComparer.OrdinalIgnoreCase));
 }

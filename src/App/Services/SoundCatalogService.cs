@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using PrayerTimes.App.Models;
@@ -36,6 +38,7 @@ public sealed class SoundCatalogService
     private readonly SettingsService _settings;
     private SoundCatalogDocument _catalog = new();
     private bool _loaded;
+    private string? _panelETag;
 
     public event EventHandler? CatalogChanged;
 
@@ -91,6 +94,15 @@ public sealed class SoundCatalogService
         if (!_loaded) LoadLocal();
         try
         {
+            // Direct sync: when the control panel is deployed it is the live
+            // source for announcements + Muslim Player content. ETag poll
+            // with no-cache headers — a panel change shows in the app on the
+            // next poll (60 s), never stuck behind a stale cache.
+            if (!string.IsNullOrWhiteSpace(AppInfo.PanelBaseUrl) &&
+                await RefreshFromPanelAsync(cancellationToken))
+            {
+                return true;
+            }
             var json = await Http.GetStringAsync(AppInfo.SoundCatalogUrl, cancellationToken);
             var fresh = JsonSerializer.Deserialize<SoundCatalogDocument>(json, JsonOptions);
             if (fresh is null || (fresh.Sounds.Count == 0 && fresh.PlayerCategories.Count == 0 && fresh.Announcements.Count == 0)) return false;
@@ -106,6 +118,38 @@ public sealed class SoundCatalogService
         catch
         {
             return false; // offline etc. — cached/bundled list stays in effect
+        }
+    }
+
+    private async Task<bool> RefreshFromPanelAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get,
+                AppInfo.PanelBaseUrl.TrimEnd('/') + "/catalog.json");
+            request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true };
+            if (_panelETag is not null)
+                request.Headers.IfNoneMatch.Add(new EntityTagHeaderValue(_panelETag));
+            using var response = await Http.SendAsync(request, cancellationToken);
+            if (response.StatusCode == HttpStatusCode.NotModified) return true;
+            if (!response.IsSuccessStatusCode) return false;
+            _panelETag = response.Headers.ETag?.Tag;
+            var json = await response.Content.ReadAsStringAsync(cancellationToken);
+            var panel = JsonSerializer.Deserialize<SoundCatalogDocument>(json, JsonOptions);
+            if (panel is null) return false;
+
+            // Panel owns announcements + player content; sounds/languages
+            // keep coming from the GitHub catalog merged underneath.
+            _catalog.Announcements = panel.Announcements;
+            if (panel.PlayerCategories.Count > 0)
+                _catalog.PlayerCategories = panel.PlayerCategories;
+            _loaded = true;
+            CatalogChanged?.Invoke(this, EventArgs.Empty);
+            return true;
+        }
+        catch
+        {
+            return false; // fall back to the GitHub catalog
         }
     }
 

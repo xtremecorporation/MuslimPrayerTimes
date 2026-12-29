@@ -20,6 +20,7 @@ public sealed partial class MainWindow : Window
         ["qibla"] = typeof(QiblaPage),
         ["calendar"] = typeof(CalendarPage),
         ["player"] = typeof(PlayerPage),
+        ["tools"] = typeof(ToolsPage),
         ["general"] = typeof(GeneralPage),
         ["location"] = typeof(LocationPage),
         ["calculation"] = typeof(CalculationPage),
@@ -137,6 +138,7 @@ public sealed partial class MainWindow : Window
                 "qibla" => loc.Get("nav.qibla"),
                 "calendar" => loc.Get("nav.calendar"),
                 "player" => loc.Get("nav.player"),
+                "tools" => loc.Get("nav.tools"),
                 "settings" => loc.Get("nav.settings"),
                 _ => loc.Get("settings." + tag),
             };

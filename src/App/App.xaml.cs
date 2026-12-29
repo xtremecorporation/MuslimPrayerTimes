@@ -129,11 +129,17 @@ public partial class App : Application
             // once as a Windows toast (docs/announcements.md).
             AppServices.Catalog.CatalogChanged += (_, _) =>
                 dispatcher.TryEnqueue(ShowAnnouncementNotifications);
+            AppServices.Catalog.CatalogChanged += (_, _) =>
+                AppServices.PlayerCache.PrefetchInBackground(
+                    AppServices.Catalog.PlayerCategories);
+            AppServices.Telemetry.Start();
             _ = AppServices.Catalog.RefreshAsync();
             _catalogTimer = dispatcher.CreateTimer();
             // Announcements must feel real-time: re-check the catalog every
             // 15 minutes (a tiny JSON file; sounds/player ride along).
-            _catalogTimer.Interval = TimeSpan.FromMinutes(15);
+            _catalogTimer.Interval = string.IsNullOrWhiteSpace(AppInfo.PanelBaseUrl)
+                ? TimeSpan.FromMinutes(15)
+                : TimeSpan.FromSeconds(60); // direct sync with the panel
             _catalogTimer.Tick += (_, _) => _ = AppServices.Catalog.RefreshAsync();
             _catalogTimer.Start();
         });
@@ -212,7 +218,7 @@ public partial class App : Application
                 try
                 {
                     var main = new MainWindow();
-                    foreach (var section in new[] { "home", "qibla", "calendar", "player", "general", "about" })
+                    foreach (var section in new[] { "home", "qibla", "calendar", "player", "tools", "general", "about" })
                         main.NavigateTo(section);
                     CrashLog.Milestone("MAIN OK");
                     var categories = AppServices.Catalog.PlayerCategories;

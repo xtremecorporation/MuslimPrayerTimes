@@ -55,6 +55,16 @@
                                   Toggled="AutoUpdateToggle_Toggled" />
                     <Button x:Name="RunSetupButton" Tag="general.runSetupAgain"
                             Click="RunSetupButton_Click" />
+                    <ToggleSwitch x:Name="TelemetryToggle" Tag="general.telemetry"
+                                  Toggled="TelemetryToggle_Toggled" />
+                    <TextBlock Tag="general.telemetryHint"
+                               Style="{StaticResource NoteTextStyle}" />
+                    <ToggleSwitch x:Name="CacheToggle" Tag="general.cache"
+                                  Toggled="CacheToggle_Toggled" />
+                    <TextBlock Tag="general.cacheHint"
+                               Style="{StaticResource NoteTextStyle}" />
+                    <Button x:Name="ClearCacheButton" Tag="general.clearCache"
+                            Click="ClearCacheButton_Click" />
                 </StackPanel>
             </Border>
         </StackPanel>

@@ -1,0 +1,18 @@
+# Muslim Prayer Times control panel — Cloudflare Worker (free tier, no build step).
+# Deploy steps are in README.md (Bangla).
+
+name = "muslim-prayer-times-panel"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# D1 database. Create it first, then paste the real database_id here:
+#   npx wrangler d1 create muslim-prayer-times-panel
+[[d1_databases]]
+binding = "DB"
+database_name = "muslim-prayer-times-panel"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Secrets are NOT stored here. Set them with:
+#   npx wrangler secret put PANEL_PASSWORD
+#   npx wrangler secret put SESSION_SECRET

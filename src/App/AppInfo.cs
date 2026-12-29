@@ -37,6 +37,15 @@ public static class AppInfo
     public const string UninstallThankYouUrl =
         "https://xtcorp.pro.bd/muslim-prayer-times/thank-you";
 
+    /// <summary>
+    /// Control panel (Cloudflare Worker, see panel/README.md). Empty until
+    /// Rayhan deploys it and pastes the workers.dev URL here; while empty the
+    /// app reads the catalog from GitHub and sends no telemetry. Once set,
+    /// panel changes sync directly (ETag poll, no cache) and anonymous
+    /// usage numbers go to the panel.
+    /// </summary>
+    public const string PanelBaseUrl = "";
+
     /// <summary>Velopack package id. Stable forever once released.</summary>
     public const string PackId = "PrayerTimes";
 

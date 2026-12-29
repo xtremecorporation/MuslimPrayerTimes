@@ -58,6 +58,8 @@ public sealed partial class GeneralPage : Page
         ShowSecondsToggle.IsOn = settings.ShowSecondsInCountdown;
         AutoStartToggle.IsOn = settings.AutoStart;
         AutoUpdateToggle.IsOn = settings.AutoCheckForUpdates;
+        TelemetryToggle.IsOn = settings.TelemetryEnabled;
+        CacheToggle.IsOn = settings.BackgroundCacheEnabled;
 
         loc.Apply(this);
         _loading = false;
@@ -180,4 +182,21 @@ public sealed partial class GeneralPage : Page
         AppServices.Settings.Current.AutoCheckForUpdates = AutoUpdateToggle.IsOn;
         AppServices.Settings.Save();
     }
+
+    private void TelemetryToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        AppServices.Settings.Current.TelemetryEnabled = TelemetryToggle.IsOn;
+        AppServices.Settings.Save();
+    }
+
+    private void CacheToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        AppServices.Settings.Current.BackgroundCacheEnabled = CacheToggle.IsOn;
+        AppServices.Settings.Save();
+    }
+
+    private void ClearCacheButton_Click(object sender, RoutedEventArgs e) =>
+        AppServices.PlayerCache.Clear();
 }

@@ -13,7 +13,8 @@ public sealed record PlayerTrack(
     string StreamUrl,
     string LocalPath,
     int? SurahNumber,
-    string? ReciterId);
+    string? ReciterId,
+    string? ItemId = null);
 
 /// <summary>
 /// Muslim Player playback + downloads. Categories/reciters/items come from the
@@ -90,7 +91,8 @@ public sealed class MuslimPlayerService : IDisposable
         Path.Combine(DownloadsDirectory, SafeName(category.Id),
             SafeName(item.Id) + ExtensionOf(item.File)),
         null,
-        null);
+        null,
+        item.Id);
 
     public bool IsDownloaded(PlayerTrack track) => File.Exists(track.LocalPath);
 
@@ -141,9 +143,18 @@ public sealed class MuslimPlayerService : IDisposable
         {
             if (Player is not { } player) return false;
             Current = track;
-            var source = IsDownloaded(track)
-                ? new Uri(track.LocalPath)
-                : new Uri(track.StreamUrl);
+            // Downloaded file first, then the silent background cache
+            // (instant start), then the stream.
+            Uri source;
+            if (IsDownloaded(track))
+                source = new Uri(track.LocalPath);
+            else if (track.ItemId is not null &&
+                     AppServices.PlayerCache.TryGetCached(track.ItemId, out var cached))
+                source = new Uri(cached);
+            else
+                source = new Uri(track.StreamUrl);
+            if (track.ReciterId is not null && track.SurahNumber is { } surah)
+                AppServices.Telemetry.PlayerPlayed(track.ReciterId, surah);
             player.Source = MediaSource.CreateFromUri(source);
             player.Play();
             IsPlaying = true;

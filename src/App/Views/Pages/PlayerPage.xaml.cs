@@ -19,6 +19,7 @@ public sealed partial class PlayerPage : Page
     };
     private bool _updatingSlider;
     private bool _rebuilding;
+    private DateTimeOffset _downloadClickedAt;
 
     public PlayerPage()
     {
@@ -64,7 +65,13 @@ public sealed partial class PlayerPage : Page
         {
             var selectedId = Category?.Id;
             CategoryCombo.Items.Clear();
-            foreach (var category in AppServices.Catalog.PlayerCategories)
+            // Panel targeting: only categories for this country/city/language.
+            var settings = AppServices.Settings.Current;
+            var visible = AppServices.Catalog.PlayerCategories
+                .Where(c => Targeting.Matches(c.Countries, c.Cities, c.Languages,
+                    settings.CountryCode, settings.CityName, Lang))
+                .ToList();
+            foreach (var category in visible)
             {
                 CategoryCombo.Items.Add(new ComboBoxItem
                 {
@@ -73,7 +80,7 @@ public sealed partial class PlayerPage : Page
                 });
             }
             CategoryCombo.SelectedIndex = Math.Max(0,
-                AppServices.Catalog.PlayerCategories
+                visible
                     .Select((c, i) => (c, i))
                     .FirstOrDefault(x => x.c.Id == selectedId).i);
             RebuildReciters();
@@ -138,7 +145,10 @@ public sealed partial class PlayerPage : Page
         }
         else
         {
-            foreach (var item in category.Items)
+            foreach (var item in category.Items.Where(i => Targeting.Matches(
+                i.Countries, i.Cities, i.Languages,
+                AppServices.Settings.Current.CountryCode,
+                AppServices.Settings.Current.CityName, Lang)))
             {
                 var name = item.NameFor(Lang);
                 if (search.Length > 0 &&
@@ -186,9 +196,9 @@ public sealed partial class PlayerPage : Page
         };
         ToolTipService.SetToolTip(downloadButton,
             loc.Get(downloaded ? "player.deleteDownload" : "player.download"));
-        downloadButton.Click += async (_, e) =>
+        downloadButton.Click += async (_, _) =>
         {
-            e.Handled = true;
+            _downloadClickedAt = DateTimeOffset.Now;
             await ToggleDownloadAsync(track, downloadButton);
         };
         Grid.SetColumn(downloadButton, 1);
@@ -254,6 +264,10 @@ public sealed partial class PlayerPage : Page
 
     private void TrackList_ItemClick(object sender, ItemClickEventArgs e)
     {
+        // The row's download button sits inside the item; its click also
+        // raises ItemClick — ignore that one.
+        if (DateTimeOffset.Now - _downloadClickedAt < TimeSpan.FromMilliseconds(400))
+            return;
         if (e.ClickedItem is ListViewItem { Tag: PlayerTrack track })
             PlayTrack(track);
     }

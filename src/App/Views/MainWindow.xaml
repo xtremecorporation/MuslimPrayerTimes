@@ -25,6 +25,7 @@
                 <NavigationViewItem Tag="qibla" Content="Qibla" Icon="MapPin" />
                 <NavigationViewItem Tag="calendar" Content="Calendar" Icon="Calendar" />
                 <NavigationViewItem Tag="player" Content="Muslim Player" Icon="Play" />
+                <NavigationViewItem Tag="tools" Content="Tools" Icon="Repair" />
             </NavigationView.MenuItems>
 
             <NavigationView.FooterMenuItems>
