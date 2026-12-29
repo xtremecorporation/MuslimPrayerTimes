@@ -29,6 +29,14 @@ public static class AppInfo
     /// <summary>GitHub repository (placeholder until Rayhan creates/names the repo).</summary>
     public const string GitHubUrl = "https://github.com/xtremecorporation/MuslimPrayerTimes";
 
+    /// <summary>
+    /// Thank-you page opened in the browser after uninstall (installer mirrors
+    /// this constant). The page itself is built on the website later by Rayhan;
+    /// until then the link is simply reserved. See docs/uninstall.md.
+    /// </summary>
+    public const string UninstallThankYouUrl =
+        "https://xtcorp.pro.bd/muslim-prayer-times/thank-you";
+
     /// <summary>Velopack package id. Stable forever once released.</summary>
     public const string PackId = "PrayerTimes";
 

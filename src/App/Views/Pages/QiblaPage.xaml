@@ -1,0 +1,29 @@
+<Page
+    x:Class="PrayerTimes.App.Views.Pages.QiblaPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,24,32,32" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Tag="qibla.title" Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Tag="qibla.subtitle" Style="{StaticResource SectionSubtitleStyle}" />
+
+            <Border Style="{StaticResource CardStyle}" Padding="24">
+                <StackPanel Spacing="16" HorizontalAlignment="Center">
+                    <Canvas x:Name="Compass" Width="320" Height="320"
+                            HorizontalAlignment="Center" />
+                    <TextBlock x:Name="BearingText" FontSize="28" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                    <TextBlock x:Name="DistanceText" Style="{StaticResource NoteTextStyle}"
+                               FontSize="14" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="FromText" Style="{StaticResource NoteTextStyle}"
+                               FontSize="13" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <TextBlock Tag="qibla.note" Style="{StaticResource NoteTextStyle}" FontSize="13" />
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

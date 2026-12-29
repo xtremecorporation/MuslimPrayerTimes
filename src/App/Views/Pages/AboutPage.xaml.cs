@@ -92,18 +92,47 @@ public sealed partial class AboutPage : Page
     private void UpdateUpdateUi()
     {
         var updates = AppServices.Updates;
-        UpdateProgress.Visibility = updates.IsDownloading
+        var loc = AppServices.Loc;
+        var phase = updates.Phase;
+        var active = phase is UpdatePhase.Checking or UpdatePhase.Downloading
+            or UpdatePhase.Installing;
+
+        UpdatePhaseText.Visibility = phase == UpdatePhase.Idle
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+        UpdatePhaseText.Text = phase switch
+        {
+            UpdatePhase.Checking => loc.Get("update.phase.checking"),
+            UpdatePhase.Downloading => loc.Get("update.phase.downloading"),
+            UpdatePhase.Installing => loc.Get("update.phase.installing"),
+            UpdatePhase.ReadyToRestart => loc.Get("update.phase.ready"),
+            _ => "",
+        };
+
+        UpdateProgress.Visibility = phase is UpdatePhase.Checking
+                or UpdatePhase.Downloading or UpdatePhase.Installing
             ? Visibility.Visible
             : Visibility.Collapsed;
+        UpdateProgress.IsIndeterminate = phase is UpdatePhase.Checking
+            or UpdatePhase.Installing;
         UpdateProgress.Value = updates.DownloadPercent;
-        if (updates.IsDownloading)
-            UpdateStatus.Text = AppServices.Loc.Format(
-                "update.downloading", updates.DownloadPercent);
-        RestartUpdateButton.Visibility = updates.HasPendingUpdate
+
+        var showSize = phase == UpdatePhase.Downloading && updates.DownloadTotalBytes > 0;
+        UpdateSizeText.Visibility = showSize ? Visibility.Visible : Visibility.Collapsed;
+        if (showSize)
+        {
+            UpdateSizeText.Text = loc.Format("update.size",
+                (updates.DownloadedBytes / 1048576.0).ToString("0.0", loc.Culture),
+                (updates.DownloadTotalBytes / 1048576.0).ToString("0.0", loc.Culture),
+                updates.DownloadPercent);
+        }
+
+        UpdateButton.IsEnabled = !active;
+        RestartUpdateButton.Visibility = updates.HasPendingUpdate && !active
             ? Visibility.Visible
             : Visibility.Collapsed;
         if (updates.HasPendingUpdate)
-            RestartUpdateButton.Content = AppServices.Loc.Format(
+            RestartUpdateButton.Content = loc.Format(
                 "menu.restartToUpdate", updates.PendingVersion ?? "");
     }
 }

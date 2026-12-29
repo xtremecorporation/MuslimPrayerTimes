@@ -1,0 +1,800 @@
+[
+  {
+    "number": 1,
+    "nameArabic": "الفاتحة",
+    "nameTransliteration": "Al-Fatihah",
+    "nameEnglish": "The Opener",
+    "ayahs": 7
+  },
+  {
+    "number": 2,
+    "nameArabic": "البقرة",
+    "nameTransliteration": "Al-Baqarah",
+    "nameEnglish": "The Cow",
+    "ayahs": 286
+  },
+  {
+    "number": 3,
+    "nameArabic": "آل عمران",
+    "nameTransliteration": "Aal-e-Imran",
+    "nameEnglish": "Family of Imran",
+    "ayahs": 200
+  },
+  {
+    "number": 4,
+    "nameArabic": "النساء",
+    "nameTransliteration": "An-Nisa",
+    "nameEnglish": "The Women",
+    "ayahs": 176
+  },
+  {
+    "number": 5,
+    "nameArabic": "المائدة",
+    "nameTransliteration": "Al-Ma'idah",
+    "nameEnglish": "The Table Spread",
+    "ayahs": 120
+  },
+  {
+    "number": 6,
+    "nameArabic": "الأنعام",
+    "nameTransliteration": "Al-An'am",
+    "nameEnglish": "The Cattle",
+    "ayahs": 165
+  },
+  {
+    "number": 7,
+    "nameArabic": "الأعراف",
+    "nameTransliteration": "Al-A'raf",
+    "nameEnglish": "The Heights",
+    "ayahs": 206
+  },
+  {
+    "number": 8,
+    "nameArabic": "الأنفال",
+    "nameTransliteration": "Al-Anfal",
+    "nameEnglish": "The Spoils of War",
+    "ayahs": 75
+  },
+  {
+    "number": 9,
+    "nameArabic": "التوبة",
+    "nameTransliteration": "At-Tawbah",
+    "nameEnglish": "The Repentance",
+    "ayahs": 129
+  },
+  {
+    "number": 10,
+    "nameArabic": "يونس",
+    "nameTransliteration": "Yunus",
+    "nameEnglish": "Jonah",
+    "ayahs": 109
+  },
+  {
+    "number": 11,
+    "nameArabic": "هود",
+    "nameTransliteration": "Hud",
+    "nameEnglish": "Hud",
+    "ayahs": 123
+  },
+  {
+    "number": 12,
+    "nameArabic": "يوسف",
+    "nameTransliteration": "Yusuf",
+    "nameEnglish": "Joseph",
+    "ayahs": 111
+  },
+  {
+    "number": 13,
+    "nameArabic": "الرعد",
+    "nameTransliteration": "Ar-Ra'd",
+    "nameEnglish": "The Thunder",
+    "ayahs": 43
+  },
+  {
+    "number": 14,
+    "nameArabic": "إبراهيم",
+    "nameTransliteration": "Ibrahim",
+    "nameEnglish": "Abraham",
+    "ayahs": 52
+  },
+  {
+    "number": 15,
+    "nameArabic": "الحجر",
+    "nameTransliteration": "Al-Hijr",
+    "nameEnglish": "The Rocky Tract",
+    "ayahs": 99
+  },
+  {
+    "number": 16,
+    "nameArabic": "النحل",
+    "nameTransliteration": "An-Nahl",
+    "nameEnglish": "The Bee",
+    "ayahs": 128
+  },
+  {
+    "number": 17,
+    "nameArabic": "الإسراء",
+    "nameTransliteration": "Al-Isra",
+    "nameEnglish": "The Night Journey",
+    "ayahs": 111
+  },
+  {
+    "number": 18,
+    "nameArabic": "الكهف",
+    "nameTransliteration": "Al-Kahf",
+    "nameEnglish": "The Cave",
+    "ayahs": 110
+  },
+  {
+    "number": 19,
+    "nameArabic": "مريم",
+    "nameTransliteration": "Maryam",
+    "nameEnglish": "Mary",
+    "ayahs": 98
+  },
+  {
+    "number": 20,
+    "nameArabic": "طه",
+    "nameTransliteration": "Ta-Ha",
+    "nameEnglish": "Ta-Ha",
+    "ayahs": 135
+  },
+  {
+    "number": 21,
+    "nameArabic": "الأنبياء",
+    "nameTransliteration": "Al-Anbiya",
+    "nameEnglish": "The Prophets",
+    "ayahs": 112
+  },
+  {
+    "number": 22,
+    "nameArabic": "الحج",
+    "nameTransliteration": "Al-Hajj",
+    "nameEnglish": "The Pilgrimage",
+    "ayahs": 78
+  },
+  {
+    "number": 23,
+    "nameArabic": "المؤمنون",
+    "nameTransliteration": "Al-Mu'minun",
+    "nameEnglish": "The Believers",
+    "ayahs": 118
+  },
+  {
+    "number": 24,
+    "nameArabic": "النور",
+    "nameTransliteration": "An-Nur",
+    "nameEnglish": "The Light",
+    "ayahs": 64
+  },
+  {
+    "number": 25,
+    "nameArabic": "الفرقان",
+    "nameTransliteration": "Al-Furqan",
+    "nameEnglish": "The Criterion",
+    "ayahs": 77
+  },
+  {
+    "number": 26,
+    "nameArabic": "الشعراء",
+    "nameTransliteration": "Ash-Shu'ara",
+    "nameEnglish": "The Poets",
+    "ayahs": 227
+  },
+  {
+    "number": 27,
+    "nameArabic": "النمل",
+    "nameTransliteration": "An-Naml",
+    "nameEnglish": "The Ant",
+    "ayahs": 93
+  },
+  {
+    "number": 28,
+    "nameArabic": "القصص",
+    "nameTransliteration": "Al-Qasas",
+    "nameEnglish": "The Stories",
+    "ayahs": 88
+  },
+  {
+    "number": 29,
+    "nameArabic": "العنكبوت",
+    "nameTransliteration": "Al-Ankabut",
+    "nameEnglish": "The Spider",
+    "ayahs": 69
+  },
+  {
+    "number": 30,
+    "nameArabic": "الروم",
+    "nameTransliteration": "Ar-Rum",
+    "nameEnglish": "The Romans",
+    "ayahs": 60
+  },
+  {
+    "number": 31,
+    "nameArabic": "لقمان",
+    "nameTransliteration": "Luqman",
+    "nameEnglish": "Luqman",
+    "ayahs": 34
+  },
+  {
+    "number": 32,
+    "nameArabic": "السجدة",
+    "nameTransliteration": "As-Sajdah",
+    "nameEnglish": "The Prostration",
+    "ayahs": 30
+  },
+  {
+    "number": 33,
+    "nameArabic": "الأحزاب",
+    "nameTransliteration": "Al-Ahzab",
+    "nameEnglish": "The Combined Forces",
+    "ayahs": 73
+  },
+  {
+    "number": 34,
+    "nameArabic": "سبأ",
+    "nameTransliteration": "Saba",
+    "nameEnglish": "Sheba",
+    "ayahs": 54
+  },
+  {
+    "number": 35,
+    "nameArabic": "فاطر",
+    "nameTransliteration": "Fatir",
+    "nameEnglish": "The Originator",
+    "ayahs": 45
+  },
+  {
+    "number": 36,
+    "nameArabic": "يس",
+    "nameTransliteration": "Ya-Sin",
+    "nameEnglish": "Ya Sin",
+    "ayahs": 83
+  },
+  {
+    "number": 37,
+    "nameArabic": "الصافات",
+    "nameTransliteration": "As-Saffat",
+    "nameEnglish": "Those Ranged in Ranks",
+    "ayahs": 182
+  },
+  {
+    "number": 38,
+    "nameArabic": "ص",
+    "nameTransliteration": "Sad",
+    "nameEnglish": "The Letter Sad",
+    "ayahs": 88
+  },
+  {
+    "number": 39,
+    "nameArabic": "الزمر",
+    "nameTransliteration": "Az-Zumar",
+    "nameEnglish": "The Troops",
+    "ayahs": 75
+  },
+  {
+    "number": 40,
+    "nameArabic": "غافر",
+    "nameTransliteration": "Ghafir",
+    "nameEnglish": "The Forgiver",
+    "ayahs": 85
+  },
+  {
+    "number": 41,
+    "nameArabic": "فصلت",
+    "nameTransliteration": "Fussilat",
+    "nameEnglish": "Explained in Detail",
+    "ayahs": 54
+  },
+  {
+    "number": 42,
+    "nameArabic": "الشورى",
+    "nameTransliteration": "Ash-Shura",
+    "nameEnglish": "The Consultation",
+    "ayahs": 53
+  },
+  {
+    "number": 43,
+    "nameArabic": "الزخرف",
+    "nameTransliteration": "Az-Zukhruf",
+    "nameEnglish": "The Ornaments of Gold",
+    "ayahs": 89
+  },
+  {
+    "number": 44,
+    "nameArabic": "الدخان",
+    "nameTransliteration": "Ad-Dukhan",
+    "nameEnglish": "The Smoke",
+    "ayahs": 59
+  },
+  {
+    "number": 45,
+    "nameArabic": "الجاثية",
+    "nameTransliteration": "Al-Jathiyah",
+    "nameEnglish": "The Crouching",
+    "ayahs": 37
+  },
+  {
+    "number": 46,
+    "nameArabic": "الأحقاف",
+    "nameTransliteration": "Al-Ahqaf",
+    "nameEnglish": "The Wind-Curved Sandhills",
+    "ayahs": 35
+  },
+  {
+    "number": 47,
+    "nameArabic": "محمد",
+    "nameTransliteration": "Muhammad",
+    "nameEnglish": "Muhammad",
+    "ayahs": 38
+  },
+  {
+    "number": 48,
+    "nameArabic": "الفتح",
+    "nameTransliteration": "Al-Fath",
+    "nameEnglish": "The Victory",
+    "ayahs": 29
+  },
+  {
+    "number": 49,
+    "nameArabic": "الحجرات",
+    "nameTransliteration": "Al-Hujurat",
+    "nameEnglish": "The Rooms",
+    "ayahs": 18
+  },
+  {
+    "number": 50,
+    "nameArabic": "ق",
+    "nameTransliteration": "Qaf",
+    "nameEnglish": "The Letter Qaf",
+    "ayahs": 45
+  },
+  {
+    "number": 51,
+    "nameArabic": "الذاريات",
+    "nameTransliteration": "Az-Zariyat",
+    "nameEnglish": "The Winnowing Winds",
+    "ayahs": 60
+  },
+  {
+    "number": 52,
+    "nameArabic": "الطور",
+    "nameTransliteration": "At-Tur",
+    "nameEnglish": "The Mount",
+    "ayahs": 49
+  },
+  {
+    "number": 53,
+    "nameArabic": "النجم",
+    "nameTransliteration": "An-Najm",
+    "nameEnglish": "The Star",
+    "ayahs": 62
+  },
+  {
+    "number": 54,
+    "nameArabic": "القمر",
+    "nameTransliteration": "Al-Qamar",
+    "nameEnglish": "The Moon",
+    "ayahs": 55
+  },
+  {
+    "number": 55,
+    "nameArabic": "الرحمن",
+    "nameTransliteration": "Ar-Rahman",
+    "nameEnglish": "The Most Merciful",
+    "ayahs": 78
+  },
+  {
+    "number": 56,
+    "nameArabic": "الواقعة",
+    "nameTransliteration": "Al-Waqi'ah",
+    "nameEnglish": "The Inevitable",
+    "ayahs": 96
+  },
+  {
+    "number": 57,
+    "nameArabic": "الحديد",
+    "nameTransliteration": "Al-Hadid",
+    "nameEnglish": "The Iron",
+    "ayahs": 29
+  },
+  {
+    "number": 58,
+    "nameArabic": "المجادلة",
+    "nameTransliteration": "Al-Mujadila",
+    "nameEnglish": "The Pleading Woman",
+    "ayahs": 22
+  },
+  {
+    "number": 59,
+    "nameArabic": "الحشر",
+    "nameTransliteration": "Al-Hashr",
+    "nameEnglish": "The Exile",
+    "ayahs": 24
+  },
+  {
+    "number": 60,
+    "nameArabic": "الممتحنة",
+    "nameTransliteration": "Al-Mumtahanah",
+    "nameEnglish": "She Who Is Examined",
+    "ayahs": 13
+  },
+  {
+    "number": 61,
+    "nameArabic": "الصف",
+    "nameTransliteration": "As-Saff",
+    "nameEnglish": "The Ranks",
+    "ayahs": 14
+  },
+  {
+    "number": 62,
+    "nameArabic": "الجمعة",
+    "nameTransliteration": "Al-Jumu'ah",
+    "nameEnglish": "Friday",
+    "ayahs": 11
+  },
+  {
+    "number": 63,
+    "nameArabic": "المنافقون",
+    "nameTransliteration": "Al-Munafiqun",
+    "nameEnglish": "The Hypocrites",
+    "ayahs": 11
+  },
+  {
+    "number": 64,
+    "nameArabic": "التغابن",
+    "nameTransliteration": "At-Taghabun",
+    "nameEnglish": "Mutual Disillusion",
+    "ayahs": 18
+  },
+  {
+    "number": 65,
+    "nameArabic": "الطلاق",
+    "nameTransliteration": "At-Talaq",
+    "nameEnglish": "The Divorce",
+    "ayahs": 12
+  },
+  {
+    "number": 66,
+    "nameArabic": "التحريم",
+    "nameTransliteration": "At-Tahrim",
+    "nameEnglish": "The Prohibition",
+    "ayahs": 12
+  },
+  {
+    "number": 67,
+    "nameArabic": "الملك",
+    "nameTransliteration": "Al-Mulk",
+    "nameEnglish": "The Sovereignty",
+    "ayahs": 30
+  },
+  {
+    "number": 68,
+    "nameArabic": "القلم",
+    "nameTransliteration": "Al-Qalam",
+    "nameEnglish": "The Pen",
+    "ayahs": 52
+  },
+  {
+    "number": 69,
+    "nameArabic": "الحاقة",
+    "nameTransliteration": "Al-Haqqah",
+    "nameEnglish": "The Reality",
+    "ayahs": 52
+  },
+  {
+    "number": 70,
+    "nameArabic": "المعارج",
+    "nameTransliteration": "Al-Ma'arij",
+    "nameEnglish": "The Ascending Stairways",
+    "ayahs": 44
+  },
+  {
+    "number": 71,
+    "nameArabic": "نوح",
+    "nameTransliteration": "Nuh",
+    "nameEnglish": "Noah",
+    "ayahs": 28
+  },
+  {
+    "number": 72,
+    "nameArabic": "الجن",
+    "nameTransliteration": "Al-Jinn",
+    "nameEnglish": "The Jinn",
+    "ayahs": 28
+  },
+  {
+    "number": 73,
+    "nameArabic": "المزمل",
+    "nameTransliteration": "Al-Muzzammil",
+    "nameEnglish": "The Enshrouded One",
+    "ayahs": 20
+  },
+  {
+    "number": 74,
+    "nameArabic": "المدثر",
+    "nameTransliteration": "Al-Muddaththir",
+    "nameEnglish": "The Cloaked One",
+    "ayahs": 56
+  },
+  {
+    "number": 75,
+    "nameArabic": "القيامة",
+    "nameTransliteration": "Al-Qiyamah",
+    "nameEnglish": "The Resurrection",
+    "ayahs": 40
+  },
+  {
+    "number": 76,
+    "nameArabic": "الإنسان",
+    "nameTransliteration": "Al-Insan",
+    "nameEnglish": "The Man",
+    "ayahs": 31
+  },
+  {
+    "number": 77,
+    "nameArabic": "المرسلات",
+    "nameTransliteration": "Al-Mursalat",
+    "nameEnglish": "The Emissaries",
+    "ayahs": 50
+  },
+  {
+    "number": 78,
+    "nameArabic": "النبأ",
+    "nameTransliteration": "An-Naba",
+    "nameEnglish": "The Tidings",
+    "ayahs": 40
+  },
+  {
+    "number": 79,
+    "nameArabic": "النازعات",
+    "nameTransliteration": "An-Nazi'at",
+    "nameEnglish": "Those Who Drag Forth",
+    "ayahs": 46
+  },
+  {
+    "number": 80,
+    "nameArabic": "عبس",
+    "nameTransliteration": "'Abasa",
+    "nameEnglish": "He Frowned",
+    "ayahs": 42
+  },
+  {
+    "number": 81,
+    "nameArabic": "التكوير",
+    "nameTransliteration": "At-Takwir",
+    "nameEnglish": "The Overthrowing",
+    "ayahs": 29
+  },
+  {
+    "number": 82,
+    "nameArabic": "الانفطار",
+    "nameTransliteration": "Al-Infitar",
+    "nameEnglish": "The Cleaving",
+    "ayahs": 19
+  },
+  {
+    "number": 83,
+    "nameArabic": "المطففين",
+    "nameTransliteration": "Al-Mutaffifin",
+    "nameEnglish": "The Defrauders",
+    "ayahs": 36
+  },
+  {
+    "number": 84,
+    "nameArabic": "الانشقاق",
+    "nameTransliteration": "Al-Inshiqaq",
+    "nameEnglish": "The Splitting Open",
+    "ayahs": 25
+  },
+  {
+    "number": 85,
+    "nameArabic": "البروج",
+    "nameTransliteration": "Al-Buruj",
+    "nameEnglish": "The Mansions of Stars",
+    "ayahs": 22
+  },
+  {
+    "number": 86,
+    "nameArabic": "الطارق",
+    "nameTransliteration": "At-Tariq",
+    "nameEnglish": "The Night Comer",
+    "ayahs": 17
+  },
+  {
+    "number": 87,
+    "nameArabic": "الأعلى",
+    "nameTransliteration": "Al-A'la",
+    "nameEnglish": "The Most High",
+    "ayahs": 19
+  },
+  {
+    "number": 88,
+    "nameArabic": "الغاشية",
+    "nameTransliteration": "Al-Ghashiyah",
+    "nameEnglish": "The Overwhelming",
+    "ayahs": 26
+  },
+  {
+    "number": 89,
+    "nameArabic": "الفجر",
+    "nameTransliteration": "Al-Fajr",
+    "nameEnglish": "The Dawn",
+    "ayahs": 30
+  },
+  {
+    "number": 90,
+    "nameArabic": "البلد",
+    "nameTransliteration": "Al-Balad",
+    "nameEnglish": "The City",
+    "ayahs": 20
+  },
+  {
+    "number": 91,
+    "nameArabic": "الشمس",
+    "nameTransliteration": "Ash-Shams",
+    "nameEnglish": "The Sun",
+    "ayahs": 15
+  },
+  {
+    "number": 92,
+    "nameArabic": "الليل",
+    "nameTransliteration": "Al-Layl",
+    "nameEnglish": "The Night",
+    "ayahs": 21
+  },
+  {
+    "number": 93,
+    "nameArabic": "الضحى",
+    "nameTransliteration": "Ad-Duha",
+    "nameEnglish": "The Morning Brightness",
+    "ayahs": 11
+  },
+  {
+    "number": 94,
+    "nameArabic": "الشرح",
+    "nameTransliteration": "Ash-Sharh",
+    "nameEnglish": "The Relief",
+    "ayahs": 8
+  },
+  {
+    "number": 95,
+    "nameArabic": "التين",
+    "nameTransliteration": "At-Tin",
+    "nameEnglish": "The Fig",
+    "ayahs": 8
+  },
+  {
+    "number": 96,
+    "nameArabic": "العلق",
+    "nameTransliteration": "Al-'Alaq",
+    "nameEnglish": "The Clot",
+    "ayahs": 19
+  },
+  {
+    "number": 97,
+    "nameArabic": "القدر",
+    "nameTransliteration": "Al-Qadr",
+    "nameEnglish": "The Night of Decree",
+    "ayahs": 5
+  },
+  {
+    "number": 98,
+    "nameArabic": "البينة",
+    "nameTransliteration": "Al-Bayyinah",
+    "nameEnglish": "The Clear Proof",
+    "ayahs": 8
+  },
+  {
+    "number": 99,
+    "nameArabic": "الزلزلة",
+    "nameTransliteration": "Az-Zalzalah",
+    "nameEnglish": "The Earthquake",
+    "ayahs": 8
+  },
+  {
+    "number": 100,
+    "nameArabic": "العاديات",
+    "nameTransliteration": "Al-'Adiyat",
+    "nameEnglish": "The Courser",
+    "ayahs": 11
+  },
+  {
+    "number": 101,
+    "nameArabic": "القارعة",
+    "nameTransliteration": "Al-Qari'ah",
+    "nameEnglish": "The Striking Hour",
+    "ayahs": 11
+  },
+  {
+    "number": 102,
+    "nameArabic": "التكاثر",
+    "nameTransliteration": "At-Takathur",
+    "nameEnglish": "Rivalry in Increase",
+    "ayahs": 8
+  },
+  {
+    "number": 103,
+    "nameArabic": "العصر",
+    "nameTransliteration": "Al-'Asr",
+    "nameEnglish": "The Declining Day",
+    "ayahs": 3
+  },
+  {
+    "number": 104,
+    "nameArabic": "الهمزة",
+    "nameTransliteration": "Al-Humazah",
+    "nameEnglish": "The Slanderer",
+    "ayahs": 9
+  },
+  {
+    "number": 105,
+    "nameArabic": "الفيل",
+    "nameTransliteration": "Al-Fil",
+    "nameEnglish": "The Elephant",
+    "ayahs": 5
+  },
+  {
+    "number": 106,
+    "nameArabic": "قريش",
+    "nameTransliteration": "Quraysh",
+    "nameEnglish": "Quraysh",
+    "ayahs": 4
+  },
+  {
+    "number": 107,
+    "nameArabic": "الماعون",
+    "nameTransliteration": "Al-Ma'un",
+    "nameEnglish": "Small Kindnesses",
+    "ayahs": 7
+  },
+  {
+    "number": 108,
+    "nameArabic": "الكوثر",
+    "nameTransliteration": "Al-Kawthar",
+    "nameEnglish": "The Abundance",
+    "ayahs": 3
+  },
+  {
+    "number": 109,
+    "nameArabic": "الكافرون",
+    "nameTransliteration": "Al-Kafirun",
+    "nameEnglish": "The Disbelievers",
+    "ayahs": 6
+  },
+  {
+    "number": 110,
+    "nameArabic": "النصر",
+    "nameTransliteration": "An-Nasr",
+    "nameEnglish": "The Divine Support",
+    "ayahs": 3
+  },
+  {
+    "number": 111,
+    "nameArabic": "المسد",
+    "nameTransliteration": "Al-Masad",
+    "nameEnglish": "The Palm Fiber",
+    "ayahs": 5
+  },
+  {
+    "number": 112,
+    "nameArabic": "الإخلاص",
+    "nameTransliteration": "Al-Ikhlas",
+    "nameEnglish": "The Sincerity",
+    "ayahs": 4
+  },
+  {
+    "number": 113,
+    "nameArabic": "الفلق",
+    "nameTransliteration": "Al-Falaq",
+    "nameEnglish": "The Daybreak",
+    "ayahs": 5
+  },
+  {
+    "number": 114,
+    "nameArabic": "الناس",
+    "nameTransliteration": "An-Nas",
+    "nameEnglish": "Mankind",
+    "ayahs": 6
+  }
+]

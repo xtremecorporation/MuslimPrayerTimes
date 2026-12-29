@@ -1,0 +1,86 @@
+<Page
+    x:Class="PrayerTimes.App.Views.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,24,32,32" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Tag="home.title" Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Tag="home.subtitle" Style="{StaticResource SectionSubtitleStyle}" />
+
+            <!-- Announcement banner carousel (catalog-driven; close = never again) -->
+            <Border x:Name="BannerCard" Style="{StaticResource CardStyle}" Padding="0"
+                    Visibility="Collapsed">
+                <Grid>
+                    <Image x:Name="BannerImage" Height="180" Stretch="UniformToFill"
+                           Visibility="Collapsed" />
+                    <StackPanel Padding="24,20" Spacing="8" VerticalAlignment="Bottom">
+                        <TextBlock x:Name="BannerTitle" FontSize="20" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+                        <TextBlock x:Name="BannerBody" FontSize="14" Opacity="0.85"
+                                   TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button x:Name="BannerButton" Click="BannerButton_Click"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Visibility="Collapsed" />
+                            <StackPanel x:Name="BannerDots" Orientation="Horizontal"
+                                        Spacing="6" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6"
+                                HorizontalAlignment="Right" VerticalAlignment="Top"
+                                Margin="12">
+                        <Button x:Name="BannerPrev" MinWidth="36" MinHeight="36" Padding="0"
+                                Click="BannerPrev_Click">
+                            <FontIcon Glyph="&#xE76B;" FontSize="13" />
+                        </Button>
+                        <Button x:Name="BannerNext" MinWidth="36" MinHeight="36" Padding="0"
+                                Click="BannerNext_Click">
+                            <FontIcon Glyph="&#xE76C;" FontSize="13" />
+                        </Button>
+                        <Button x:Name="BannerClose" MinWidth="36" MinHeight="36" Padding="0"
+                                Click="BannerClose_Click">
+                            <FontIcon Glyph="&#xE711;" FontSize="13" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Next prayer hero -->
+            <Border Style="{StaticResource CardStyle}" Padding="24,20"
+                    Background="{StaticResource BrandGreenBrush}">
+                <StackPanel Spacing="4">
+                    <TextBlock Tag="home.nextPrayer" Foreground="White" Opacity="0.85"
+                               FontSize="13" FontWeight="SemiBold" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="NextPrayerText" Grid.Column="0" Foreground="White"
+                                   FontSize="32" FontWeight="SemiBold" />
+                        <TextBlock x:Name="NextTimeText" Grid.Column="1" Foreground="White"
+                                   FontSize="32" FontWeight="SemiBold" />
+                    </Grid>
+                    <TextBlock x:Name="CountdownText"
+                               Foreground="{StaticResource BrandGoldBrush}"
+                               FontSize="16" FontWeight="SemiBold" />
+                </StackPanel>
+            </Border>
+
+            <!-- Date / location -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="DateText" Style="{StaticResource CardTitleStyle}" />
+                    <TextBlock x:Name="HijriText" Style="{StaticResource NoteTextStyle}" FontSize="13" />
+                    <TextBlock x:Name="LocationText" Style="{StaticResource NoteTextStyle}" FontSize="13" />
+                </StackPanel>
+            </Border>
+
+            <!-- Today's six times (rows built in code-behind) -->
+            <Border Style="{StaticResource CardStyle}" Padding="12,8">
+                <StackPanel x:Name="TimesPanel" Spacing="2" />
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

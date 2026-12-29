@@ -46,9 +46,15 @@
                             </StackPanel>
                         </Button>
                     </StackPanel>
-                    <ProgressBar x:Name="UpdateProgress" Width="320"
+                    <TextBlock x:Name="UpdatePhaseText" FontSize="14" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" TextAlignment="Center"
+                               Visibility="Collapsed" />
+                    <ProgressBar x:Name="UpdateProgress" Width="320" Height="6"
                                  Minimum="0" Maximum="100" Visibility="Collapsed"
                                  HorizontalAlignment="Center" />
+                    <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="UpdateSizeText"
+                               HorizontalAlignment="Center" TextAlignment="Center"
+                               Visibility="Collapsed" />
                     <TextBlock Style="{StaticResource NoteTextStyle}" x:Name="UpdateStatus"
                                HorizontalAlignment="Center" TextAlignment="Center" />
                     <Button x:Name="RestartUpdateButton" Tag="about.restartToUpdate"

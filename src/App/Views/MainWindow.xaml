@@ -1,0 +1,47 @@
+<Window
+    x:Class="PrayerTimes.App.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid x:Name="Root">
+        <NavigationView x:Name="Nav"
+                        IsBackButtonVisible="Collapsed"
+                        IsSettingsVisible="False"
+                        PaneDisplayMode="Left"
+                        OpenPaneLength="260"
+                        SelectionChanged="Nav_SelectionChanged">
+            <NavigationView.PaneHeader>
+                <StackPanel Orientation="Horizontal" Spacing="12" Padding="16,16,16,8">
+                    <Image x:Name="LogoImage" Width="36" Height="36" />
+                    <StackPanel VerticalAlignment="Center" Spacing="0">
+                        <TextBlock x:Name="AppNameText" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock x:Name="NextPrayerHint" FontSize="12" Opacity="0.7" />
+                    </StackPanel>
+                </StackPanel>
+            </NavigationView.PaneHeader>
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem Tag="home" Content="Home" Icon="Home" />
+                <NavigationViewItem Tag="qibla" Content="Qibla" Icon="MapPin" />
+                <NavigationViewItem Tag="calendar" Content="Calendar" Icon="Calendar" />
+                <NavigationViewItem Tag="player" Content="Muslim Player" Icon="Play" />
+            </NavigationView.MenuItems>
+
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Tag="settings" Content="Settings" Icon="Setting"
+                                    SelectsOnInvoked="False">
+                    <NavigationViewItem.MenuItems>
+                        <NavigationViewItem Tag="general" Content="General" Icon="Setting" />
+                        <NavigationViewItem Tag="location" Content="Location" Icon="MapPin" />
+                        <NavigationViewItem Tag="calculation" Content="Calculation" Icon="Calculator" />
+                        <NavigationViewItem Tag="notifications" Content="Notifications" Icon="Volume" />
+                        <NavigationViewItem Tag="focus" Content="Focus Mode" Icon="FullScreen" />
+                        <NavigationViewItem Tag="about" Content="About" Icon="Help" />
+                    </NavigationViewItem.MenuItems>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <Frame x:Name="ContentFrame" />
+        </NavigationView>
+    </Grid>
+</Window>

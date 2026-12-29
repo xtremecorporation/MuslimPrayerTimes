@@ -120,6 +120,10 @@ public sealed class SoundCatalogDocument
     public string? Updated { get; set; }
     public List<CatalogSound> Sounds { get; set; } = new();
     public List<CatalogLanguage> Languages { get; set; } = new();
+    /// <summary>Muslim Player categories (catalog-driven, see PlayerCategory).</summary>
+    public List<PlayerCategory> PlayerCategories { get; set; } = new();
+    /// <summary>Announcement banners (catalog-driven, see Announcement).</summary>
+    public List<Announcement> Announcements { get; set; } = new();
 }
 
 /// <summary>A sound the user can pick in settings: bundled, catalog, custom or silent.</summary>
@@ -130,3 +134,120 @@ public sealed record SoundOption(
     string Category,
     bool IsDownloaded,
     CatalogSound? CatalogEntry);
+
+/// <summary>
+/// One Muslim Player category from catalog/catalog.json ("playerCategories").
+/// Catalog-driven: adding a category (or an item/reciter inside one) on GitHub makes
+/// it appear in the Muslim Player automatically — no code change, no app update.
+/// Kind "quran" = reciters + the 114-surah list; kind "audio-list" = a flat list of
+/// playable/downloadable items (future categories: duas, lectures, ...).
+/// </summary>
+public sealed class PlayerCategory
+{
+    public string Id { get; set; } = "";
+    /// <summary>"quran" | "audio-list". Unknown kinds are shown as audio-list.</summary>
+    public string Kind { get; set; } = "audio-list";
+    public int Order { get; set; }
+    public Dictionary<string, string> Names { get; set; } = new();
+    public List<PlayerReciter> Reciters { get; set; } = new();
+    public List<PlayerItem> Items { get; set; } = new();
+
+    public string NameFor(string languageCode) =>
+        Names.TryGetValue(languageCode, out var name) ? name
+        : Names.TryGetValue("en", out var en) ? en
+        : Id;
+}
+
+/// <summary>One Quran reciter in the catalog. The audio URL is built from
+/// <see cref="UrlTemplate"/> with {surah} replaced by the surah number (1-114).</summary>
+public sealed class PlayerReciter
+{
+    public string Id { get; set; } = "";
+    public Dictionary<string, string> Names { get; set; } = new();
+    /// <summary>e.g. https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/{surah}.mp3</summary>
+    public string UrlTemplate { get; set; } = "";
+    public string? Credit { get; set; }
+    public string? License { get; set; }
+
+    public string NameFor(string languageCode) =>
+        Names.TryGetValue(languageCode, out var name) ? name
+        : Names.TryGetValue("en", out var en) ? en
+        : Id;
+
+    public string UrlForSurah(int surah) =>
+        UrlTemplate.Replace("{surah}", surah.ToString(System.Globalization.CultureInfo.InvariantCulture));
+}
+
+/// <summary>One playable item of an "audio-list" player category.</summary>
+public sealed class PlayerItem
+{
+    public string Id { get; set; } = "";
+    public Dictionary<string, string> Names { get; set; } = new();
+    /// <summary>Absolute https URL, or a path relative to the catalog document.</summary>
+    public string File { get; set; } = "";
+    public string? Sha256 { get; set; }
+    public long Size { get; set; }
+    public double DurationSec { get; set; }
+    public string? Credit { get; set; }
+    public string? License { get; set; }
+
+    public string NameFor(string languageCode) =>
+        Names.TryGetValue(languageCode, out var name) ? name
+        : Names.TryGetValue("en", out var en) ? en
+        : Id;
+}
+
+/// <summary>One surah's metadata (Assets/surahs.json, bundled).</summary>
+public sealed class SurahInfo
+{
+    public int Number { get; set; }
+    public string NameArabic { get; set; } = "";
+    public string NameTransliteration { get; set; } = "";
+    public string NameEnglish { get; set; } = "";
+    public int Ayahs { get; set; }
+}
+
+/// <summary>
+/// One announcement banner from catalog/catalog.json ("announcements").
+/// Catalog-driven like sounds: adding one on GitHub shows it in the app
+/// (checked regularly), deleting it removes it — no app update. Shown as a
+/// large banner carousel at the top of Home; closing one dismisses it for
+/// good (the id is remembered in settings).
+/// </summary>
+public sealed class Announcement
+{
+    public string Id { get; set; } = "";
+    public Dictionary<string, string> Titles { get; set; } = new();
+    public Dictionary<string, string> Bodies { get; set; } = new();
+    /// <summary>Optional banner image (absolute https URL or catalog-relative path).</summary>
+    public string? Image { get; set; }
+    /// <summary>Optional button label by language code.</summary>
+    public Dictionary<string, string> ButtonLabels { get; set; } = new();
+    /// <summary>Optional button link (https).</summary>
+    public string? Link { get; set; }
+    /// <summary>Show from this instant (null = immediately).</summary>
+    public DateTimeOffset? StartsAt { get; set; }
+    /// <summary>Hide after this instant (null = until removed from the catalog).</summary>
+    public DateTimeOffset? EndsAt { get; set; }
+    /// <summary>"banner" (Home carousel) or "notification" (Windows toast, once).</summary>
+    public string Type { get; set; } = "banner";
+    /// <summary>Country codes to show in (empty = everywhere).</summary>
+    public List<string> Countries { get; set; } = new();
+    /// <summary>City names to show in (empty = every city; case-insensitive).</summary>
+    public List<string> Cities { get; set; } = new();
+    /// <summary>Language codes to show in (empty = every language).</summary>
+    public List<string> Languages { get; set; } = new();
+    public int Order { get; set; }
+
+    public string TitleFor(string languageCode) => Pick(Titles, languageCode);
+    public string BodyFor(string languageCode) => Pick(Bodies, languageCode);
+    public string ButtonLabelFor(string languageCode) => Pick(ButtonLabels, languageCode);
+
+    private static string Pick(Dictionary<string, string> values, string languageCode) =>
+        values.TryGetValue(languageCode, out var value) ? value
+        : values.TryGetValue("en", out var en) ? en
+        : values.Values.FirstOrDefault() ?? "";
+
+    public bool IsActiveAt(DateTimeOffset now) =>
+        (StartsAt is null || now >= StartsAt) && (EndsAt is null || now <= EndsAt);
+}

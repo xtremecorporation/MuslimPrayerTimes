@@ -15,7 +15,7 @@ namespace PrayerTimes.App;
 public partial class App : Application
 {
     private PanelWindow? _panel;
-    private SettingsWindow? _settingsWindow;
+    private MainWindow? _mainWindow;
     private SetupWizardWindow? _wizard;
     private DispatcherQueueTimer? _catalogTimer;
     private DispatcherQueueTimer? _updateTimer;
@@ -71,7 +71,8 @@ public partial class App : Application
         var settings = AppServices.Settings.Current;
         CrashLog.Milestone($"Services ready (setupCompleted={settings.SetupCompleted})");
 
-        AppServices.OpenSettings = OpenSettings;
+        AppServices.OpenMainWindow = OpenMainWindow;
+        AppServices.OpenSettings = page => OpenMainWindow(page ?? "general");
         AppServices.OpenSetup = () => ShowWizard();
         AppServices.QuitApp = ExitApp;
         AppServices.ShowFocus = (prayer, minutes) =>
@@ -92,7 +93,7 @@ public partial class App : Application
                     switch (action)
                     {
                         case "stop": AppServices.Audio.Stop(); break;
-                        case "settings": OpenSettings(null); break;
+                        case "settings": OpenMainWindow("general"); break;
                         default: ShowPanel(); break;
                     }
                 });
@@ -102,7 +103,7 @@ public partial class App : Application
         {
             AppServices.Tray.MenuProvider = BuildTrayMenu;
             AppServices.Tray.LeftClicked += (_, _) => dispatcher.TryEnqueue(TogglePanel);
-            AppServices.Tray.DoubleClicked += (_, _) => dispatcher.TryEnqueue(() => OpenSettings(null));
+            AppServices.Tray.DoubleClicked += (_, _) => dispatcher.TryEnqueue(() => OpenMainWindow(null));
             AppServices.Tray.MenuCommand += (_, command) =>
                 dispatcher.TryEnqueue(() => OnTrayCommand(command));
             AppServices.Tray.Initialize();
@@ -123,9 +124,16 @@ public partial class App : Application
 
         Phase("catalog", () =>
         {
+            // Master notification targeting: catalog items of type
+            // "notification" matching this country/city/language are shown
+            // once as a Windows toast (docs/announcements.md).
+            AppServices.Catalog.CatalogChanged += (_, _) =>
+                dispatcher.TryEnqueue(ShowAnnouncementNotifications);
             _ = AppServices.Catalog.RefreshAsync();
             _catalogTimer = dispatcher.CreateTimer();
-            _catalogTimer.Interval = TimeSpan.FromHours(24);
+            // Announcements must feel real-time: re-check the catalog every
+            // 15 minutes (a tiny JSON file; sounds/player ride along).
+            _catalogTimer.Interval = TimeSpan.FromMinutes(15);
             _catalogTimer.Tick += (_, _) => _ = AppServices.Catalog.RefreshAsync();
             _catalogTimer.Start();
         });
@@ -154,7 +162,7 @@ public partial class App : Application
         });
 
         // A second launch (desktop shortcut etc.) pops the panel of this instance.
-        SingleInstance.ListenForShowRequests(() => dispatcher.TryEnqueue(ShowPanel));
+        SingleInstance.ListenForShowRequests(() => dispatcher.TryEnqueue(() => OpenMainWindow(null)));
 
         if (!settings.SetupCompleted)
         {
@@ -199,10 +207,77 @@ public partial class App : Application
                     CrashLog.Log("SmokeAdhanCheck", ex);
                     CrashLog.Milestone("ADHAN MISSING (exception)");
                 }
+                // Main window + sections must construct in the installed layout,
+                // the Muslim Player catalog must load, Qibla must compute.
+                try
+                {
+                    var main = new MainWindow();
+                    foreach (var section in new[] { "home", "qibla", "calendar", "player", "general", "about" })
+                        main.NavigateTo(section);
+                    CrashLog.Milestone("MAIN OK");
+                    var categories = AppServices.Catalog.PlayerCategories;
+                    var quran = categories.FirstOrDefault(c => c.Kind == "quran");
+                    CrashLog.Milestone(quran is { Reciters.Count: > 0 } &&
+                                       AppServices.Player.Surahs.Count == 114
+                        ? $"PLAYER OK categories={categories.Count} reciters={quran.Reciters.Count}"
+                        : "PLAYER MISSING");
+                    var settings = AppServices.Settings.Current;
+                    var bearing = PrayerCore.Qibla.BearingDegrees(
+                        new PrayerCore.Coordinates(settings.Latitude, settings.Longitude));
+                    CrashLog.Milestone(bearing is >= 0 and < 360
+                        ? $"QIBLA OK {bearing:0.0}"
+                        : "QIBLA MISSING");
+                }
+                catch (Exception ex)
+                {
+                    CrashLog.Log("SmokeMainWindow", ex);
+                    CrashLog.Milestone("MAIN MISSING (exception)");
+                }
                 CrashLog.Milestone("SMOKE OK");
                 ExitApp();
             };
             timer.Start();
+        }
+    }
+
+    private void ShowAnnouncementNotifications()
+    {
+        try
+        {
+            var settings = AppServices.Settings.Current;
+            if (!settings.SetupCompleted) return;
+            var now = DateTimeOffset.Now;
+            var changed = false;
+            foreach (var item in AppServices.Catalog.Announcements)
+            {
+                if (!string.Equals(item.Type, "notification",
+                        StringComparison.OrdinalIgnoreCase)) continue;
+                if (!item.IsActiveAt(now)) continue;
+                if (settings.ShownNotificationIds.Contains(item.Id)) continue;
+                if (item.Countries.Count > 0 &&
+                    (settings.CountryCode is null ||
+                     !item.Countries.Contains(settings.CountryCode,
+                         StringComparer.OrdinalIgnoreCase))) continue;
+                if (item.Cities.Count > 0 &&
+                    (settings.CityName is null ||
+                     !item.Cities.Contains(settings.CityName,
+                         StringComparer.OrdinalIgnoreCase))) continue;
+                if (item.Languages.Count > 0 &&
+                    !item.Languages.Contains(AppServices.Loc.CurrentCode,
+                        StringComparer.OrdinalIgnoreCase)) continue;
+
+                var lang = AppServices.Loc.CurrentCode;
+                AppServices.Notifications.Show(
+                    item.TitleFor(lang), item.BodyFor(lang),
+                    "announcement-" + item.Id);
+                settings.ShownNotificationIds.Add(item.Id);
+                changed = true;
+            }
+            if (changed) AppServices.Settings.Save();
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Log("AnnouncementNotifications", ex);
         }
     }
 
@@ -272,6 +347,7 @@ public partial class App : Application
         var items = new List<(TrayMenuCommand, string, bool, bool)>
         {
             (TrayMenuCommand.OpenPanel, loc.Get("menu.openPanel"), true, false),
+            (TrayMenuCommand.OpenApp, loc.Get("menu.openApp"), true, false),
             (TrayMenuCommand.OpenSettings, loc.Get("menu.settings"), true, false),
         };
         if (AppServices.Audio.IsPlaying)
@@ -290,7 +366,8 @@ public partial class App : Application
         switch (command)
         {
             case TrayMenuCommand.OpenPanel: ShowPanel(); break;
-            case TrayMenuCommand.OpenSettings: OpenSettings(null); break;
+            case TrayMenuCommand.OpenApp: OpenMainWindow(null); break;
+            case TrayMenuCommand.OpenSettings: OpenMainWindow("general"); break;
             case TrayMenuCommand.StopAdhan: AppServices.Audio.Stop(); break;
             case TrayMenuCommand.CheckForUpdates:
                 _ = CheckForUpdatesFromTrayAsync();
@@ -341,16 +418,22 @@ public partial class App : Application
         _panel.ShowPanel();
     }
 
-    private void OpenSettings(string? page)
+    /// <summary>Double-click / second launch / tray "Open": the full main window.</summary>
+    private void OpenMainWindow(string? section)
     {
-        if (_settingsWindow is null)
+        if (!AppServices.Settings.Current.SetupCompleted)
         {
-            _settingsWindow = new SettingsWindow();
-            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+            ShowWizard();
+            return;
         }
-        ApplyThemeAndLanguage(_settingsWindow);
-        _settingsWindow.Activate();
-        if (page is not null) _settingsWindow.NavigateTo(page);
+        if (_mainWindow is null)
+        {
+            _mainWindow = new MainWindow();
+            _mainWindow.Closed += (_, _) => _mainWindow = null;
+        }
+        ApplyThemeAndLanguage(_mainWindow);
+        _mainWindow.Activate();
+        _mainWindow.NavigateTo(section);
     }
 
     private void ShowWizard()
@@ -375,7 +458,7 @@ public partial class App : Application
     private void RefreshWindows()
     {
         if (_panel is not null) ApplyThemeAndLanguage(_panel);
-        if (_settingsWindow is not null) ApplyThemeAndLanguage(_settingsWindow);
+        if (_mainWindow is not null) ApplyThemeAndLanguage(_mainWindow);
         if (_wizard is not null) ApplyThemeAndLanguage(_wizard);
         RefreshTray();
     }

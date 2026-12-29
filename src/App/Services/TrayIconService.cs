@@ -15,6 +15,7 @@ public enum TrayMenuCommand
     CheckForUpdates = 1004,
     RestartToUpdate = 1005,
     Exit = 1006,
+    OpenApp = 1007,
 }
 
 /// <summary>

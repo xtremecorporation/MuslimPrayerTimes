@@ -23,6 +23,9 @@
 #define AppPublisher "X-TREME CORPORATION"
 #define AppExeName "PrayerTimes.App.exe"
 #define AppUrl "https://xtcorp.pro.bd"
+; Thank-you page opened after uninstall. Mirrors AppInfo.UninstallThankYouUrl;
+; the page itself is built on the website later (docs/uninstall.md).
+#define UninstallThankYouUrl "https://xtcorp.pro.bd/muslim-prayer-times/thank-you"
 
 [Setup]
 ; Stable AppId — never change after first release (uninstaller identity).
@@ -111,60 +114,106 @@ Type: dirifempty; Name: "{app}"
 [Code]
 var
   RemoveSettingsCheckBox: TNewCheckBox;
+  UninstallCompleted: Boolean;
 
-{ --- Uninstaller tick option: also remove settings & downloaded sounds --- }
+{ --- Uninstaller: branded farewell screen (app theme, not basic Inno) --- }
 function InitializeUninstall(): Boolean;
 var
   Form: TSetupForm;
-  InfoLabel: TNewStaticText;
+  HeaderPanel: TPanel;
+  TitleLabel, SubtitleLabel, InfoLabel, FooterLabel: TNewStaticText;
   UninstallButton, CancelButton: TNewButton;
 begin
   Result := True;
+  UninstallCompleted := False;
   if UninstallSilent then
     Exit;
-  Form := CreateCustomForm(420, 190, True, True);
+  Form := CreateCustomForm(520, 360, True, True);
   try
     Form.Caption := 'Uninstall {#AppName}';
+    Form.Color := clWhite;
+
+    { Brand-green header band, like the app's hero card. }
+    HeaderPanel := TPanel.Create(Form);
+    HeaderPanel.Parent := Form;
+    HeaderPanel.Left := 0;
+    HeaderPanel.Top := 0;
+    HeaderPanel.Width := ScaleX(520);
+    HeaderPanel.Height := ScaleY(96);
+    HeaderPanel.Color := $003F5C0D; { #0D5C3F brand green }
+    HeaderPanel.BevelOuter := bvNone;
+
+    TitleLabel := TNewStaticText.Create(Form);
+    TitleLabel.Parent := HeaderPanel;
+    TitleLabel.Left := ScaleX(28);
+    TitleLabel.Top := ScaleY(22);
+    TitleLabel.Width := ScaleX(464);
+    TitleLabel.Font.Size := 16;
+    TitleLabel.Font.Style := [fsBold];
+    TitleLabel.Font.Color := clWhite;
+    TitleLabel.Caption := 'Thank you for using {#AppName}';
+
+    SubtitleLabel := TNewStaticText.Create(Form);
+    SubtitleLabel.Parent := HeaderPanel;
+    SubtitleLabel.Left := ScaleX(28);
+    SubtitleLabel.Top := ScaleY(56);
+    SubtitleLabel.Width := ScaleX(464);
+    SubtitleLabel.Font.Size := 10;
+    SubtitleLabel.Font.Color := $006DC5E8; { #E8C56D brand gold }
+    SubtitleLabel.Caption := 'Made with love in Bangladesh - {#AppPublisher}';
 
     InfoLabel := TNewStaticText.Create(Form);
     InfoLabel.Parent := Form;
-    InfoLabel.Left := ScaleX(20);
-    InfoLabel.Top := ScaleY(18);
-    InfoLabel.Width := ScaleX(380);
-    InfoLabel.Height := ScaleY(56);
+    InfoLabel.Left := ScaleX(28);
+    InfoLabel.Top := ScaleY(120);
+    InfoLabel.Width := ScaleX(464);
+    InfoLabel.Height := ScaleY(72);
     InfoLabel.WordWrap := True;
+    InfoLabel.Font.Size := 10;
     InfoLabel.Caption :=
       'This will remove {#AppName} from your computer.' + #13#10 + #13#10 +
-      'Your settings and downloaded sounds are kept by default, so a ' +
-      'reinstall picks up exactly where you left off.';
+      'Your settings, downloaded sounds and saved recitations are kept by ' +
+      'default, so a reinstall picks up exactly where you left off. ' +
+      'Tick the box below only if you want everything removed.';
 
     RemoveSettingsCheckBox := TNewCheckBox.Create(Form);
     RemoveSettingsCheckBox.Parent := Form;
-    RemoveSettingsCheckBox.Left := ScaleX(20);
-    RemoveSettingsCheckBox.Top := ScaleY(96);
-    RemoveSettingsCheckBox.Width := ScaleX(380);
+    RemoveSettingsCheckBox.Left := ScaleX(28);
+    RemoveSettingsCheckBox.Top := ScaleY(204);
+    RemoveSettingsCheckBox.Width := ScaleX(464);
+    RemoveSettingsCheckBox.Font.Size := 10;
     RemoveSettingsCheckBox.Caption :=
-      'Also remove my settings, downloaded sounds and language packs';
+      'Also remove my settings, downloaded sounds and saved recitations';
     RemoveSettingsCheckBox.Checked := False;
+
+    FooterLabel := TNewStaticText.Create(Form);
+    FooterLabel.Parent := Form;
+    FooterLabel.Left := ScaleX(28);
+    FooterLabel.Top := ScaleY(244);
+    FooterLabel.Width := ScaleX(464);
+    FooterLabel.Font.Size := 9;
+    FooterLabel.Font.Color := clGray;
+    FooterLabel.Caption :=
+      'We hope to see you again. May your prayers be accepted.';
 
     UninstallButton := TNewButton.Create(Form);
     UninstallButton.Parent := Form;
     UninstallButton.Caption := 'Uninstall';
     UninstallButton.ModalResult := mrOk;
-    UninstallButton.Left := ScaleX(220);
-    UninstallButton.Top := ScaleY(140);
-    UninstallButton.Width := ScaleX(90);
-    UninstallButton.Height := ScaleY(28);
+    UninstallButton.Left := ScaleX(312);
+    UninstallButton.Top := ScaleY(296);
+    UninstallButton.Width := ScaleX(96);
+    UninstallButton.Height := ScaleY(34);
     UninstallButton.Default := True;
 
     CancelButton := TNewButton.Create(Form);
     CancelButton.Parent := Form;
-    CancelButton.Caption := 'Cancel';
+    CancelButton.Caption := 'Keep the app';
     CancelButton.ModalResult := mrCancel;
-    CancelButton.Left := ScaleX(318);
-    CancelButton.Top := ScaleY(140);
-    CancelButton.Width := ScaleX(82);
-    CancelButton.Height := ScaleY(28);
+    CancelButton.Left := ScaleX(416);
+    CancelButton.Top := ScaleY(296);
+    CancelButton.Width := ScaleX(76);
+    CancelButton.Height := ScaleY(34);
     CancelButton.Cancel := True;
 
     Result := (Form.ShowModal = mrOk);
@@ -182,6 +231,7 @@ var
 begin
   if CurUninstallStep = usPostUninstall then
   begin
+    UninstallCompleted := True;
     if FileExists(ExpandConstant('{tmp}\prayertimes-remove-settings.flag')) then
     begin
       UserDataDir := ExpandConstant('{localappdata}\PrayerTimes');
@@ -189,4 +239,16 @@ begin
       DeleteFile(ExpandConstant('{tmp}\prayertimes-remove-settings.flag'));
     end;
   end;
+end;
+
+{ After a successful interactive uninstall, open the thank-you page.
+  The page is built on the website later; the link is reserved now
+  (AppInfo.UninstallThankYouUrl / docs/uninstall.md). }
+procedure DeinitializeUninstall();
+var
+  ErrorCode: Integer;
+begin
+  if UninstallCompleted and (not UninstallSilent) then
+    ShellExec('open', '{#UninstallThankYouUrl}', '', '', SW_SHOWNORMAL,
+      ewNoWait, ErrorCode);
 end;

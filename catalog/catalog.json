@@ -108,5 +108,58 @@
       "license": "Own creation; replace with rights-cleared recording via catalog"
     }
   ],
-  "languages": []
+  "languages": [],
+  "playerCategories": [
+    {
+      "id": "quran",
+      "kind": "quran",
+      "order": 1,
+      "names": {
+        "en": "Quran",
+        "bn": "কুরআন",
+        "ar": "القرآن",
+        "tr": "Kur'an"
+      },
+      "reciters": [
+        {
+          "id": "mishary-alafasy",
+          "names": {
+            "en": "Mishary Rashid Alafasy",
+            "bn": "মিশারি রাশিদ আল-আফাসি",
+            "ar": "مشاري راشد العفاسي",
+            "tr": "Mishary Rashid Alafasy"
+          },
+          "urlTemplate": "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/{surah}.mp3",
+          "credit": "Recitation streamed/downloaded from AlQuran Cloud (Islamic Network) audio CDN; copyright stays with the reciter",
+          "license": "AlQuran Cloud terms: stream, embed and download for personal and educational use (https://alquran.cloud/terms-and-conditions)"
+        },
+        {
+          "id": "abdul-basit-murattal",
+          "names": {
+            "en": "Abdul Basit Abdus-Samad (Murattal)",
+            "bn": "আব্দুল বাসিত আব্দুস-সামাদ (মুরাত্তাল)",
+            "ar": "عبد الباسط عبد الصمد",
+            "tr": "Abdul Basit Abdus-Samad (Murattal)"
+          },
+          "urlTemplate": "https://cdn.islamic.network/quran/audio-surah/128/ar.abdulbasitmurattal/{surah}.mp3",
+          "credit": "Recitation streamed/downloaded from AlQuran Cloud (Islamic Network) audio CDN; copyright stays with the reciter",
+          "license": "AlQuran Cloud terms: stream, embed and download for personal and educational use (https://alquran.cloud/terms-and-conditions)"
+        },
+        {
+          "id": "abdullah-basfar",
+          "names": {
+            "en": "Abdullah Basfar",
+            "bn": "আবদুল্লাহ বাসফার",
+            "ar": "عبد الله بصفر",
+            "tr": "Abdullah Basfar"
+          },
+          "urlTemplate": "https://cdn.islamic.network/quran/audio-surah/128/ar.abdullahbasfar/{surah}.mp3",
+          "credit": "Recitation streamed/downloaded from AlQuran Cloud (Islamic Network) audio CDN; copyright stays with the reciter",
+          "license": "AlQuran Cloud terms: stream, embed and download for personal and educational use (https://alquran.cloud/terms-and-conditions)"
+        }
+      ],
+      "items": []
+    }
+  ],
+  "announcements": []
 }

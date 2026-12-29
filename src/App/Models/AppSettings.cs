@@ -182,6 +182,12 @@ public sealed class AppSettings
     /// <summary>Last update check (UTC), shown in About.</summary>
     public DateTimeOffset? LastUpdateCheckUtc { get; set; }
 
+    /// <summary>Announcement banners the user closed — never shown again.</summary>
+    public List<string> DismissedAnnouncementIds { get; set; } = new();
+
+    /// <summary>Notification announcements already shown — shown only once.</summary>
+    public List<string> ShownNotificationIds { get; set; } = new();
+
     [JsonIgnore]
     public string LocationDisplay =>
         string.IsNullOrWhiteSpace(CityName)

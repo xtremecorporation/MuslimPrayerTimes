@@ -18,9 +18,14 @@ public static class AppServices
     public static UpdateService Updates { get; private set; } = null!;
     public static TrayIconService Tray { get; private set; } = null!;
     public static SchedulerService Scheduler { get; private set; } = null!;
+    public static MuslimPlayerService Player { get; private set; } = null!;
     public static DispatcherQueue Dispatcher { get; private set; } = null!;
 
-    /// <summary>Set by App: opens (or focuses) the settings window, optionally on a page.</summary>
+    /// <summary>Set by App: opens (or focuses) the main window, optionally on a
+    /// section ("home" | "qibla" | "calendar" | "player" | a settings page id).</summary>
+    public static Action<string?>? OpenMainWindow { get; set; }
+
+    /// <summary>Set by App: opens the main window on a settings page.</summary>
     public static Action<string?>? OpenSettings { get; set; }
 
     /// <summary>Set by App: shows/hides the tray panel.</summary>
@@ -60,5 +65,11 @@ public static class AppServices
         Tray = new TrayIconService();
         Scheduler = new SchedulerService(
             Settings, Schedule, Catalog, Audio, Notifications, Loc, dispatcher);
+        Player = new MuslimPlayerService(Settings);
+        // The adhan always wins: pause Muslim Player playback when it starts.
+        Audio.PlaybackStateChanged += (_, _) =>
+        {
+            if (Audio.IsPlaying) Player.Pause();
+        };
     }
 }

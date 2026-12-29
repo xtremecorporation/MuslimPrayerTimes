@@ -11,6 +11,16 @@ namespace PrayerTimes.App.Services;
 /// 6 hours -> download in the background -> tray offers "Restart to update" / "Later";
 /// "Later" applies on next exit/start.
 /// </summary>
+/// <summary>Update progress phase, shown on the About update card.</summary>
+public enum UpdatePhase
+{
+    Idle,
+    Checking,
+    Downloading,
+    ReadyToRestart,
+    Installing,
+}
+
 public sealed class UpdateService
 {
     private readonly SettingsService _settings;
@@ -23,6 +33,11 @@ public sealed class UpdateService
     public bool IsChecking { get; private set; }
     public bool IsDownloading { get; private set; }
     public int DownloadPercent { get; private set; }
+    public UpdatePhase Phase { get; private set; } = UpdatePhase.Idle;
+    /// <summary>Size of the update being downloaded, in bytes (0 = unknown).</summary>
+    public long DownloadTotalBytes { get; private set; }
+    /// <summary>Bytes downloaded so far, derived from Velopack's percent.</summary>
+    public long DownloadedBytes => DownloadTotalBytes * DownloadPercent / 100;
     public string? PendingVersion => _pendingUpdate?.TargetFullRelease.Version.ToString();
     public bool HasPendingUpdate => _pendingUpdate is not null;
 
@@ -59,6 +74,7 @@ public sealed class UpdateService
         if (_manager is null || !_manager.IsInstalled) return "notInstalled";
 
         IsChecking = true;
+        Phase = UpdatePhase.Checking;
         StateChanged?.Invoke(this, EventArgs.Empty);
         try
         {
@@ -66,10 +82,26 @@ public sealed class UpdateService
             _settings.Current.LastUpdateCheckUtc = DateTimeOffset.UtcNow;
             _settings.Save();
 
-            if (update is null) return "upToDate";
+            if (update is null)
+            {
+                Phase = UpdatePhase.Idle;
+                return "upToDate";
+            }
 
             IsDownloading = true;
+            Phase = UpdatePhase.Downloading;
             DownloadPercent = 0;
+            try
+            {
+                var deltas = update.DeltasToTarget;
+                DownloadTotalBytes = deltas is { Length: > 0 }
+                    ? deltas.Sum(d => d.Size)
+                    : update.TargetFullRelease.Size;
+            }
+            catch
+            {
+                DownloadTotalBytes = 0;
+            }
             StateChanged?.Invoke(this, EventArgs.Empty);
             await _manager.DownloadUpdatesAsync(update, percent =>
             {
@@ -78,6 +110,7 @@ public sealed class UpdateService
             });
 
             _pendingUpdate = update;
+            Phase = UpdatePhase.ReadyToRestart;
             UpdateReadyToInstall?.Invoke(this, EventArgs.Empty);
             return "downloaded";
         }
@@ -85,6 +118,7 @@ public sealed class UpdateService
         {
             // Offline / feed missing / download failed: the current version keeps
             // running and the next scheduled check retries (plan: fallback).
+            Phase = UpdatePhase.Idle;
             return "failed";
         }
         finally
@@ -99,6 +133,8 @@ public sealed class UpdateService
     public void RestartToUpdate()
     {
         if (_pendingUpdate is null || _manager is null) return;
+        Phase = UpdatePhase.Installing;
+        StateChanged?.Invoke(this, EventArgs.Empty);
         _manager.ApplyUpdatesAndRestart(_pendingUpdate);
     }
 

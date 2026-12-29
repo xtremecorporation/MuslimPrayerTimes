@@ -44,6 +44,30 @@ public sealed class SoundCatalogService
     public IReadOnlyList<CatalogSound> Sounds => _catalog.Sounds;
     public IReadOnlyList<CatalogLanguage> Languages => _catalog.Languages;
 
+    /// <summary>Muslim Player categories from the catalog, in catalog order.
+    /// New categories/items pushed to GitHub appear here automatically.</summary>
+    public IReadOnlyList<PlayerCategory> PlayerCategories
+    {
+        get
+        {
+            if (!_loaded) LoadLocal();
+            return _catalog.PlayerCategories.OrderBy(c => c.Order).ToList();
+        }
+    }
+
+    /// <summary>Announcement banners from the catalog, in catalog order.</summary>
+    public IReadOnlyList<Announcement> Announcements
+    {
+        get
+        {
+            if (!_loaded) LoadLocal();
+            return _catalog.Announcements.OrderBy(a => a.Order).ToList();
+        }
+    }
+
+    /// <summary>Absolute URL for a player item file (relative = next to catalog.json).</summary>
+    public static string ResolvePlayerFileUrl(string file) => ResolveCatalogFileUrl(file);
+
     private string CacheDirectory => _settings.SubDirectory("Catalog");
     private string CachePath => Path.Combine(CacheDirectory, "catalog.json");
     private string DownloadedSoundsDirectory => _settings.SubDirectory("Sounds");
@@ -69,7 +93,7 @@ public sealed class SoundCatalogService
         {
             var json = await Http.GetStringAsync(AppInfo.SoundCatalogUrl, cancellationToken);
             var fresh = JsonSerializer.Deserialize<SoundCatalogDocument>(json, JsonOptions);
-            if (fresh is null || fresh.Sounds.Count == 0) return false;
+            if (fresh is null || (fresh.Sounds.Count == 0 && fresh.PlayerCategories.Count == 0 && fresh.Announcements.Count == 0)) return false;
 
             _catalog = fresh;
             try { await File.WriteAllTextAsync(CachePath, json, cancellationToken); }
